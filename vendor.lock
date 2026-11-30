@@ -1,0 +1,43 @@
+as	repo	sha	subpath	license	linked	visibility	why
+tdd	https://github.com/mattpocock/skills	d65391149dbb5fe76478e76fa8d5122b2aa5a70e	skills/engineering/tdd	MIT	yes	name-only	cultivate: each slice
+grilling	https://github.com/mattpocock/skills	d65391149dbb5fe76478e76fa8d5122b2aa5a70e	skills/productivity/grilling	MIT	yes	full	prep discuss: decision tree
+codebase-design	https://github.com/mattpocock/skills	d65391149dbb5fe76478e76fa8d5122b2aa5a70e	skills/engineering/codebase-design	MIT	yes	name-only	plot: where the seam goes
+diagnosing-bugs	https://github.com/mattpocock/skills	d65391149dbb5fe76478e76fa8d5122b2aa5a70e	skills/engineering/diagnosing-bugs	MIT	yes	full	prep router: bug rows
+spec-review	https://github.com/mattpocock/skills	d65391149dbb5fe76478e76fa8d5122b2aa5a70e	skills/engineering/code-review	MIT	yes	name-only	cultivate review; renamed, clashes with built-in
+verification-before-completion	https://github.com/obra/superpowers	22f0b463e7a5e579904dd6211a520321035526f7	skills/verification-before-completion	MIT	yes	name-only	cultivate: prove step
+systematic-debugging	https://github.com/obra/superpowers	22f0b463e7a5e579904dd6211a520321035526f7	skills/systematic-debugging	MIT	yes	full	prep router: after two failed fixes
+receiving-code-review	https://github.com/obra/superpowers	22f0b463e7a5e579904dd6211a520321035526f7	skills/receiving-code-review	MIT	yes	full	review comments on the PR
+using-git-worktrees	https://github.com/obra/superpowers	22f0b463e7a5e579904dd6211a520321035526f7	skills/using-git-worktrees	MIT	yes	name-only	cultivate entry: isolated workspace
+babysit-pr	https://github.com/t3dotgg/tstack	11e37a74d0a6868c121cd0910ab2b3bd9873b92a	skills/babysit-pr	MIT	yes	name-only	send-it: watch step
+leaving-pr-comments	https://github.com/t3dotgg/tstack	11e37a74d0a6868c121cd0910ab2b3bd9873b92a	skills/leaving-pr-comments	MIT	yes	name-only	babysit-pr and pr need it
+differential-review	https://github.com/trailofbits/skills	149d7b21f4067765b82e67029730b42d228ef4b4	plugins/differential-review/skills/differential-review	CC-BY-SA-4.0	yes	name-only	cultivate 3b: risky diffs
+property-based-testing	https://github.com/trailofbits/skills	149d7b21f4067765b82e67029730b42d228ef4b4	plugins/property-based-testing/skills/property-based-testing	CC-BY-SA-4.0	yes	name-only	router: parsers, money, round trips
+correct	https://github.com/cursor/plugins	ca782ed8b3c2c521cead8e1720d55c3a5dbf2347	pstack/skills/correct	MIT	yes	read-only	human correction becomes a check
+interrogate	https://github.com/cursor/plugins	ca782ed8b3c2c521cead8e1720d55c3a5dbf2347	pstack/skills/interrogate	MIT	yes	read-only	attack a plan or risky diff
+how	https://github.com/cursor/plugins	ca782ed8b3c2c521cead8e1720d55c3a5dbf2347	pstack/skills/how	MIT	yes	read-only	prep router: explain rows
+why	https://github.com/cursor/plugins	ca782ed8b3c2c521cead8e1720d55c3a5dbf2347	pstack/skills/why	MIT	yes	read-only	prep router: rationale rows
+blast-radius	https://github.com/cursor/plugins	ca782ed8b3c2c521cead8e1720d55c3a5dbf2347	pstack/skills/blast-radius	MIT	yes	read-only	plot: what else can break
+interface-review	https://github.com/jakubkrehel/skills	672ae44ace6aaed65b86cbb1e2fd6fbea0e79578	skills/interface-review	MIT	yes	read-only	cultivate 3b: UI diffs
+vercel-react-best-practices	https://github.com/vercel-labs/agent-skills	5a37a6329fbad3666c3207392a6a7c0110e92efb	skills/react-best-practices	MIT (README only; no LICENSE file)	yes	full	stack: React and Next.js
+vercel-composition-patterns	https://github.com/vercel-labs/agent-skills	5a37a6329fbad3666c3207392a6a7c0110e92efb	skills/composition-patterns	MIT (README only; no LICENSE file)	yes	full	stack: component API shape
+web-design-guidelines	https://github.com/vercel-labs/agent-skills	5a37a6329fbad3666c3207392a6a7c0110e92efb	skills/web-design-guidelines	MIT (README only; no LICENSE file)	yes	full	stack: UI review
+pydantic	https://github.com/pydantic/skills	3c4afea5113eed880e391a2ae751b6079aed1643	skills/pydantic	MIT	yes	full	stack: data models
+mongodb-schema-design	https://github.com/mongodb/agent-skills	180d6a3386c1d1dc44cdab300cc0f7ed0843c9e0	skills/mongodb-schema-design	Apache-2.0	yes	full	stack: MongoDB schema
+mongodb-query-optimizer	https://github.com/mongodb/agent-skills	180d6a3386c1d1dc44cdab300cc0f7ed0843c9e0	skills/mongodb-query-optimizer	Apache-2.0	yes	full	stack: slow MongoDB queries
+uv	https://github.com/astral-sh/agent-plugins	855418fb9ebfada49a8345a5c3ada9db2cdc2419	plugins/astral/skills/uv	MIT OR Apache-2.0	yes	full	stack: Python deps
+ruff	https://github.com/astral-sh/agent-plugins	855418fb9ebfada49a8345a5c3ada9db2cdc2419	plugins/astral/skills/ruff	MIT OR Apache-2.0	yes	full	stack: Python lint and format
+accessibility	https://github.com/addyosmani/web-quality-skills	afa8da942115f2961fdbfa80807ea0b232ff6c00	skills/accessibility	MIT	yes	full	stack: WCAG 2.2
+frontend-design	https://github.com/anthropics/skills	e4bb5d960d87126ff3b3a8af1a104b7db67560ba	skills/frontend-design	Apache-2.0 (per-skill LICENSE.txt)	yes	full	stack: new UI look and feel
+threat-model	https://github.com/anthropics/defending-code-reference-harness	d3bea6b5793b5f3d59a75ebe69a58efa88383145	.claude/skills/threat-model	Apache-2.0	yes	name-only	plot: auth, money or user data
+vuln-scan	https://github.com/anthropics/defending-code-reference-harness	d3bea6b5793b5f3d59a75ebe69a58efa88383145	.claude/skills/vuln-scan	Apache-2.0	yes	name-only	router: security audit
+api-and-interface-design	https://github.com/addyosmani/agent-skills	e997ac5b9a74eab332d5e9793bb38a38c8cfdd74	skills/api-and-interface-design	MIT	yes	name-only	plot: API change
+deprecation-and-migration	https://github.com/addyosmani/agent-skills	e997ac5b9a74eab332d5e9793bb38a38c8cfdd74	skills/deprecation-and-migration	MIT	yes	name-only	plot: remove or migrate something
+documentation-and-adrs	https://github.com/addyosmani/agent-skills	e997ac5b9a74eab332d5e9793bb38a38c8cfdd74	skills/documentation-and-adrs	MIT	yes	name-only	router: docs and ADRs
+observability-and-instrumentation	https://github.com/addyosmani/agent-skills	e997ac5b9a74eab332d5e9793bb38a38c8cfdd74	skills/observability-and-instrumentation	MIT	yes	name-only	router: logs, metrics, traces
+better-ui	https://github.com/jakubkrehel/skills	672ae44ace6aaed65b86cbb1e2fd6fbea0e79578	skills/better-ui	MIT	yes	name-only	router: UI polish
+review-animations	https://github.com/emilkowalski/skills	cdc447ac47ade70daa931b5134a56f9ba0b26e95	skills/review-animations	MIT	yes	read-only	router: motion review
+agent-browser	https://github.com/vercel-labs/agent-browser	3f43a2affd9944298104b7bb39d5f241aef85e91	skills/agent-browser	Apache-2.0	no	name-only	shelf: stub, needs the agent-browser CLI
+evals-start	https://github.com/ai-evals-course/evals-skills	80d5f7b0127c7572ed9e9339937adbfd7240ffeb	skills/evals-start	Apache-2.0	yes	name-only	router: LLM evals
+mcp-builder	https://github.com/anthropics/skills	e4bb5d960d87126ff3b3a8af1a104b7db67560ba	skills/mcp-builder	Apache-2.0 (per-skill LICENSE.txt)	yes	name-only	router: MCP servers
+postgres-database-migration	https://github.com/timescale/pg-aiguide	1aef6e452b97fae580d57677a807fd0d601ddc7b	skills/postgres-database-migration	Apache-2.0	no	name-only	shelf: no Postgres project yet
+shadcn	https://github.com/shadcn-ui/ui	c1ead5c92572ce6e95dc7bb3221feaf2b3aa59a7	skills/shadcn	MIT	yes	name-only	router: shadcn/ui projects

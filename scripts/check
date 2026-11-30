@@ -1,0 +1,155 @@
+#!/usr/bin/env python3
+"""assflow lint. Run before every commit: scripts/check
+
+Checks
+  1. each skills/<name>/SKILL.md: frontmatter name == folder, a description, size
+  2. footer: "## In assflow" with Called by / Uses / Next
+  3. every skill a step names resolves: ours, a linked vendor.lock row, or a built-in
+  4. no absolute or home paths inside skills/ (they break other machines and harnesses)
+  5. README map == footers, both ways
+  6. vendor.lock: 8 columns, 40-char SHA, unique names
+Exit 1 on any error. Warnings do not fail.
+"""
+import re, sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+BUILTIN = {"code-review", "simplify", "run", "security-review", "loop"}  # Claude Code built-ins
+MIN_LINES, MAX_LINES, HARD_MAX = 30, 120, 160
+errors, warnings = [], []
+err = errors.append
+warn = warnings.append
+
+
+def frontmatter(text):
+    m = re.match(r"^---\n(.*?)\n---\n", text, re.S)
+    if not m:
+        return {}
+    out = {}
+    for line in m.group(1).splitlines():
+        if ":" in line and not line.startswith(" "):
+            k, v = line.split(":", 1)
+            out[k.strip()] = v.strip()
+    return out
+
+
+def names(s):
+    return {n.strip(" `*") for n in re.split(r"[,·]", s) if n.strip(" `*-")} - {"", "human", "none", "-"}
+
+
+# 6. vendor.lock
+vendor_linked, vendor_all, read_only, repo_sha = set(), set(), set(), {}
+lock = ROOT / "vendor.lock"
+if lock.exists():
+    rows = [l for l in lock.read_text().splitlines()[1:] if l.strip() and not l.startswith("#")]
+    for i, l in enumerate(rows, 2):
+        c = l.split("\t")
+        if len(c) < 8:
+            err(f"vendor.lock line {i}: {len(c)} columns, need 8")
+            continue
+        as_, repo, sha, sub, lic, linked, vis, why = c[:8]
+        if any(not x.strip() for x in c[:8]):
+            err(f"vendor.lock {as_ or i}: empty field (tabs shift columns in sync)")
+        if repo_sha.setdefault(repo, sha) != sha:
+            err(f"vendor.lock {as_}: {repo} has two SHAs; one checkout per repo, so use one SHA")
+        if as_ in vendor_all:
+            err(f"vendor.lock: duplicate name {as_}")
+        vendor_all.add(as_)
+        if not re.fullmatch(r"[0-9a-f]{40}", sha):
+            err(f"vendor.lock {as_}: sha is not 40 hex chars")
+        if linked not in ("yes", "no"):
+            err(f"vendor.lock {as_}: linked must be yes/no")
+        if vis not in ("full", "name-only", "read-only"):
+            err(f"vendor.lock {as_}: visibility must be full/name-only/read-only")
+        if linked == "yes":
+            vendor_linked.add(as_)
+            if vis == "read-only":
+                read_only.add(as_)
+else:
+    err("vendor.lock missing")
+
+ours = {}
+for d in sorted((ROOT / "skills").iterdir()):
+    f = d / "SKILL.md"
+    if not f.exists():
+        continue
+    text = f.read_text()
+    fm = frontmatter(text)
+    name = d.name
+    ours[name] = text
+    # 1
+    if fm.get("name") != name:
+        err(f"{name}: frontmatter name is {fm.get('name')!r}, folder is {name!r}")
+    if not fm.get("description"):
+        err(f"{name}: no description")
+    n = len(text.splitlines())
+    if n > HARD_MAX:
+        err(f"{name}: {n} lines (hard max {HARD_MAX}); move detail to references/")
+    elif n > MAX_LINES or n < MIN_LINES:
+        warn(f"{name}: {n} lines (aim {MIN_LINES}-{MAX_LINES})")
+    # 4
+    for p in d.rglob("*.md"):
+        for i, line in enumerate(p.read_text().splitlines(), 1):
+            if re.search(r"(~/|/Users/|/home/)", line):
+                err(f"{p.relative_to(ROOT)}:{i}: absolute/home path; name the skill or use a relative path")
+
+known = set(ours) | vendor_linked | BUILTIN
+footers = {}
+for name, text in ours.items():
+    # 2
+    m = re.search(r"^## In assflow\s*\n(.*)\Z", text, re.S | re.M)
+    if not m:
+        err(f"{name}: no '## In assflow' footer")
+        continue
+    body = m.group(1)
+    fields = {}
+    for key in ("Called by", "Uses", "Next"):
+        fm_ = re.search(rf"{key}:\s*(.+?)(?=\s*(?:·|\n|Called by:|Uses:|Next:|$))", body)
+        if not fm_:
+            err(f"{name}: footer has no '{key}:'")
+        else:
+            fields[key] = fm_.group(1)
+    footers[name] = fields
+    # 3
+    called = set(re.findall(r"[Uu]se (?:the )?`([a-z0-9-]+)`(?: skill)?", text))
+    called |= names(fields.get("Uses", ""))
+    for c in sorted(set(re.findall(r"[Uu]se (?:the )?`([a-z0-9-]+)`", text)) & read_only):
+        err(f"{name}: says use `{c}`, but it is read-only (disable-model-invocation); write \"read <skills folder>/{c}/SKILL.md\"")
+    for c in sorted(set(re.findall(r"<skills folder>/([a-z0-9-]+)/SKILL\.md", text))):
+        if c not in known:
+            err(f"{name}: reads `<skills folder>/{c}/SKILL.md`, but `{c}` is not linked")
+    for c in sorted(called):
+        if c not in known:
+            err(f"{name}: names skill `{c}`, which is not ours, not a linked vendor skill, not a built-in")
+    for c in names(fields.get("Called by", "")):
+        if c not in set(ours) | {"human"}:
+            warn(f"{name}: Called by `{c}`, which is not one of our skills")
+
+# 5. README map: lines like "| prep | send-it, full-send, human | till, soil-test, plot |"
+readme = (ROOT / "README.md").read_text() if (ROOT / "README.md").exists() else ""
+mm = re.search(r"^## Map\s*\n(.*?)(?=^## |\Z)", readme, re.S | re.M)
+if not mm:
+    err("README.md: no '## Map' section")
+else:
+    table = {}
+    for line in mm.group(1).splitlines():
+        c = [x.strip(" `") for x in line.strip().strip("|").split("|")]
+        if len(c) >= 3 and c[0] in ours:
+            table[c[0]] = (names(c[1]), names(c[2]))
+    for name in ours:
+        if name not in table:
+            err(f"README map: no row for {name}")
+            continue
+        fc, fu = names(footers.get(name, {}).get("Called by", "")), names(footers.get(name, {}).get("Uses", ""))
+        tc, tu = table[name]
+        if fc - {"human"} != tc - {"human"}:
+            err(f"{name}: footer Called by {sorted(fc)} != README {sorted(tc)}")
+        if fu != tu:
+            err(f"{name}: footer Uses {sorted(fu)} != README {sorted(tu)}")
+
+for w in warnings:
+    print("warn ", w)
+for e in errors:
+    print("ERROR", e)
+print(f"{len(ours)} skills, {len(vendor_linked)} linked vendor skills: {len(errors)} errors, {len(warnings)} warnings")
+sys.exit(1 if errors else 0)

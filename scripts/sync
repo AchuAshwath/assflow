@@ -1,0 +1,129 @@
+#!/usr/bin/env bash
+# assflow sync: fetch vendor skills at the SHAs in vendor.lock, then symlink
+# our skills and the linked vendor skills into each harness skills folder.
+# No format translation. Never deletes a real folder. Safe to re-run.
+#
+#   scripts/sync              fetch + link
+#   scripts/sync --dry-run    print what would happen
+#   scripts/sync --status     show each link and whether it points here
+#
+# Env:
+#   ASSFLOW_VENDOR   where vendor repos are cloned   (default ~/.agents/vendor)
+#   ASSFLOW_TARGETS  skills folders to link into     (default "~/.claude/skills ~/.agents/skills")
+set -euo pipefail
+
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+LOCK="$ROOT/vendor.lock"
+VENDOR="${ASSFLOW_VENDOR:-$HOME/.agents/vendor}"
+TARGETS="${ASSFLOW_TARGETS:-$HOME/.claude/skills $HOME/.agents/skills}"
+MODE="${1:-run}"
+DRY=0; [ "$MODE" = "--dry-run" ] && DRY=1
+collisions=0
+
+say() { printf '%s\n' "$*"; }
+run() { if [ "$DRY" = 1 ]; then say "would: $*"; else "$@"; fi; }
+
+# Data rows of the lock: skip header and comments. Columns:
+# as  repo  sha  subpath  license  linked  visibility  why
+rows() { awk -F'\t' 'NR>1 && $0 !~ /^#/ && NF>=8' "$LOCK"; }
+dir_for() { local r="${1%.git}"; r="${r#https://github.com/}"; printf '%s/%s' "$VENDOR" "${r//\//_}"; }
+
+fetch_vendor() {
+  # one checkout per repo+sha; sparse to the subpaths the lock names
+  rows | awk -F'\t' '{print $2"\t"$3}' | sort -u | while IFS=$'\t' read -r repo sha; do
+    local dir; dir="$(dir_for "$repo")"
+    local paths; paths="$(rows | awk -F'\t' -v r="$repo" '$2==r && $4!="." {print $4}' | sort -u | tr '\n' ' ')"
+    local has_root; has_root="$(rows | awk -F'\t' -v r="$repo" '$2==r && $4=="." {print "yes"; exit}')"
+    [ -n "$has_root" ] && paths=""   # a skill at the repo root needs the whole checkout
+    if [ ! -d "$dir/.git" ]; then
+      run git clone --quiet --filter=blob:none --no-checkout "$repo" "$dir"
+    fi
+    [ "$DRY" = 1 ] && { say "would: checkout $sha in $dir (sparse: ${paths:-root})"; continue; }
+    git -C "$dir" cat-file -e "$sha^{commit}" 2>/dev/null || git -C "$dir" fetch --quiet origin "$sha" || git -C "$dir" fetch --quiet origin
+    if [ -n "$paths" ]; then
+      # shellcheck disable=SC2086
+      git -C "$dir" sparse-checkout set --no-cone $(for p in $paths; do printf '/%s/ ' "$p"; done) '/*.md' '/LICEN*' '/COPYING*' >/dev/null
+    else
+      git -C "$dir" sparse-checkout disable >/dev/null 2>&1 || true
+    fi
+    git -C "$dir" -c advice.detachedHead=false checkout --quiet "$sha"
+    local head; head="$(git -C "$dir" rev-parse HEAD)"
+    [ "$head" = "$sha" ] || { say "ERROR: $dir is at $head, lock says $sha"; exit 1; }
+    say "vendor  $(basename "$dir")  @${sha:0:7}"
+  done
+}
+
+link_one() { # name source
+  local name="$1" src="$2" t dest
+  for t in $TARGETS; do
+    dest="$t/$name"
+    [ -d "$t" ] || run mkdir -p "$t"
+    if [ -L "$dest" ]; then
+      case "$(readlink "$dest")" in
+        "$ROOT"/*|"$VENDOR"/*) run ln -sfn "$src" "$dest" ;;
+        *) say "COLLISION  $dest links to $(readlink "$dest"), not to assflow. Left as is."
+           collisions=$((collisions + 1)) ;;
+      esac
+    elif [ ! -e "$dest" ]; then
+      run ln -sfn "$src" "$dest"
+    elif [ "$(cd "$dest" 2>/dev/null && pwd -P)" != "$(cd "$src" 2>/dev/null && pwd -P)" ]; then
+      say "COLLISION  $dest is a real folder, not ours. Left as is. Move it yourself, then re-run."
+      collisions=$((collisions + 1))
+    fi
+  done
+}
+
+link_all() {
+  local d
+  for d in "$ROOT"/skills/*/; do
+    [ -f "$d/SKILL.md" ] && link_one "$(basename "$d")" "${d%/}"
+  done
+  while IFS=$'\t' read -r as repo sha sub lic linked vis why; do
+    [ "$linked" = "yes" ] || continue
+    local src; src="$(dir_for "$repo")"; [ "$sub" = "." ] || src="$src/$sub"
+    [ "$DRY" = 1 ] || [ -f "$src/SKILL.md" ] || { say "ERROR: no SKILL.md at $src ($as)"; exit 1; }
+    link_one "$as" "$src"
+  done < <(rows)
+}
+
+prune() { # remove our links that are no longer in the set (skill removed, or linked = no)
+  local t l name want
+  want="$( (for d in "$ROOT"/skills/*/; do basename "$d"; done; rows | awk -F'\t' '$6=="yes"{print $1}') | sort -u)"
+  for t in $TARGETS; do
+    for l in "$t"/*; do
+      [ -L "$l" ] || continue
+      case "$(readlink "$l")" in "$ROOT"/*|"$VENDOR"/*) ;; *) continue ;; esac
+      name="$(basename "$l")"
+      printf '%s\n' "$want" | grep -qx "$name" || { say "unlink  $name (no longer in assflow)"; run rm "$l"; }
+    done
+  done
+}
+
+status() {
+  local t l
+  for t in $TARGETS; do
+    say "== $t"
+    for l in "$t"/*; do
+      [ -e "$l" ] || [ -L "$l" ] || continue
+      if [ -L "$l" ]; then
+        case "$(readlink "$l")" in
+          "$ROOT"/*|"$VENDOR"/*) [ -e "$l" ] && say "ok      $(basename "$l")" || say "BROKEN  $(basename "$l") -> $(readlink "$l")" ;;
+          *) say "other   $(basename "$l") -> $(readlink "$l")" ;;
+        esac
+      else
+        say "real    $(basename "$l")   (not managed by assflow)"
+      fi
+    done
+  done
+}
+
+case "$MODE" in
+  --status) status ;;
+  run|--dry-run)
+    fetch_vendor
+    link_all
+    prune
+    if [ "$collisions" -gt 0 ]; then say "Done with $collisions collision(s). Nothing was deleted."; exit 3; fi
+    say "Done. Skills folders: $TARGETS" ;;
+  *) say "usage: scripts/sync [--dry-run|--status]"; exit 2 ;;
+esac

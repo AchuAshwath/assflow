@@ -1,0 +1,88 @@
+---
+name: prep
+description: Plans a specific thing that is going to be built - a bug fix, a feature, a refactor, or the changes an audit calls for - before any code is written: fixes the goal, gets up to speed (till), verifies the facts (soil-test), lays out the plan and has it attacked (plot), and presents it visually in plain words. Two modes - discuss (talk it through, wait for OK) and yolo (decide from code and sources, record assumptions). Ends with a plan file for cultivate; never builds. Use only when the user says "prep" ("prep this", "let's prep for", "/prep"), or when send-it or full-send calls it. Not for normal conversation, questions, explanations or discussion without the word prep.
+---
+
+# prep
+
+Get the ground ready before anything is planted. prep ends with an **answer**, a **verdict**, a **draft** or a **plan file**. It never writes product code and never starts `cultivate`.
+
+```
+ask → ANCHOR → till → soil-test → plot (+ attack) → PRESENT / DISCUSS → plan file (approved | auto)
+```
+
+## Mindset
+
+1. **Hold the goal.** Write it in one line first, and come back to it after every side question.
+2. **Read before you say.** Sync, read the cited sources and the code, then speak. Say what you did not read.
+3. **Facts are checked, not remembered.** Memory, summaries and your own earlier claims are leads until you open the original or run it.
+4. **Answer the exact question.** A yes/no question gets yes or no as the first word. Deliver what was asked, nothing more.
+5. **Show, then explain.** The problem on one real record first. Visual, real values, plain words. One thing per turn in discuss mode.
+6. **Recommend.** Options side by side, your pick first, with why.
+7. **Smallest plan that meets the goal.** Scope and out of scope are written down. Touch nothing unnamed.
+
+## 1. Anchor (always first)
+
+```
+Goal:         <the ask in one line>
+Done when:    <a check that can fail: "discount 7% shows 0.07 in the API response">
+Deliverable:  answer | verdict | plan | draft
+Scope:        <what is in>      Out of scope: <what is not>
+Mode:         discuss | yolo    Size: seed | bed | field
+Run:          human | send-it | full-send
+```
+
+- **Plan:** save the anchor at the top of the plan file.
+- **Answer, verdict, draft:** keep the anchor to yourself. Show only the Goal line, make no `.prep/` folder, answer the question first.
+- **Mode:** discuss by default. yolo when the human says "yolo", "figure it out", "just do it", or when `send-it` / `full-send` calls prep.
+- **Size:** **seed** = one place, no decision, and `Risk: none` → six-line plan, no attack; till and soil-test may run inline, but each still writes its receipt (`till · inline · …`). Risk auth, money, migration or delete is never seed. **bed** = one PR, at least one decision. **field** = many parts → one plan per PR family.
+
+## 2. Route by request type
+
+Pick the row in `references/router.md`: UI bug · backend bug · feature · refactor · audit · research · explain · data · thread digest · message draft. The row gives the stages, the helper skills and the deliverable.
+
+## 3. Stages
+
+Each stage is its own skill call and leaves an artifact the next one needs. Plan deliverable: the artifacts live in `.prep/<date>-<slug>/` and each stage appends a receipt to plan.md (`../send-it/references/receipts.md`). Answer, verdict, draft: no folder; the artifacts go inline in your answer.
+
+Bed and field size: call each stage with the Skill tool; an `inline` receipt does not count. Seed size only: till and soil-test may run inline and plot is skipped (six-line plan), but each still writes its receipt.
+
+1. **Till.** Use the `till` skill. Leaves: `till-report.md` (synced, read, map, real example, claims).
+2. **Soil-test.** Use the `soil-test` skill on till's claims. Needs: `till-report.md`. Leaves: `facts.tsv`.
+3. **Plot.** Use the `plot` skill. Needs: `facts.tsv`. Leaves: `plan.md`, attacked.
+
+Helpers, when the router row names them (at most 3):
+- Bug: use the `diagnosing-bugs` skill first; `systematic-debugging` only after two failed fixes.
+- Feature, discuss mode: use the `grilling` skill, but ask **one decision per turn** (our rule wins over its rounds).
+- Code walkthrough / rationale: read `<skills folder>/how/SKILL.md` or `why/SKILL.md` (pstack; model cannot call them).
+
+## 4. Present and discuss
+
+- **Seed size:** problem, fix and the one test in one turn, then wait for go.
+- **discuss mode:** one thing per turn. Turn 1: the problem on one real record (today → should be). Turn 2: the recommendation with options side by side, rendered. Then decisions one at a time, worded so "yes" takes the recommendation. Rules: `references/present.md`.
+- **yolo mode / report:** everything in one message, still visual first.
+- Every presentation ends with **Not verified: …** (or "none").
+- Side questions, changes, "reset": `references/discuss.md`. End a side answer with `Back to: <goal>. Next: <open item>`.
+
+## 5. Finish
+
+- **Answer / verdict / draft:** deliver it. Done. A draft is never sent without "send".
+- **Plan, discuss mode:** show the park list once, then wait for a go word. Mark the plan `approved by <who> <time>`. prep ends here.
+  - A word that only approves ("approve", "looks good") → give the next step: "say go to build".
+  - A word that asks to build ("go", "do the recommended", "lets do B", "build it") → prep is done; the build request is `cultivate`'s to take.
+- **Plan, yolo mode:** status `auto`. Return the absolute plan path to the caller (`send-it`) or tell the human the next step.
+- **Field size, after the go:** offer to start the slices marked "needs input: no" in their own threads, each briefed with `../cultivate/references/brief.md`.
+
+Plan file format and location: `references/plan-file.md`.
+
+## Stop states
+
+| State | Report |
+|---|---|
+| **Prepped** | the deliverable, or the absolute plan path + status |
+| **Waiting** | the one question or decision, with your recommendation |
+| **Blocked** | what is missing (access, a source, someone's answer), what you tried |
+
+## In assflow
+
+Called by: human, send-it · Uses: till, soil-test, plot, diagnosing-bugs, systematic-debugging, grilling, how, why · Next: plan deliverable → give the caller the absolute plan path (send-it goes straight to `cultivate`); discuss mode → wait for the go word.

@@ -1,0 +1,11 @@
+# Contributing
+
+Every change goes through a pull request. Never push to `main`.
+
+1. Branch from fresh `main`: `git fetch origin && git switch -c <type>/<slug> origin/main`.
+2. Change one skill (or one script) per PR, backed by evidence from `evals/` or a real thread.
+3. `scripts/check` passes.
+4. Add a CHANGELOG line: what changed, why, and the number you expect to move.
+5. Open the PR with the `pr` skill. Merge when checks pass.
+
+Bumping a vendor skill: change its `sha` in `vendor.lock` in its own PR, with what changed upstream.
