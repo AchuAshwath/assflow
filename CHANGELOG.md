@@ -2,6 +2,10 @@
 
 Each entry: what changed, why (the evidence), and the number we expect to move.
 
+## Unreleased
+
+- Trimmed to skills only: removed `scripts/check`, `evals/`, `debate/`, `DESIGN.md`, `profile/`, `notes/`. Kept `scripts/sync` (download and link vendor skills). Why: the repo should be skills and markdown; the tooling was more than it needs.
+
 ## v0.1.0 — 2026-11-30
 
 First version, from the design debate in `debate/` (Claude ⇄ Fable, 3 rounds).

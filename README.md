@@ -32,13 +32,13 @@ Three kinds of skill:
 | **glue** | Our order of steps. One named skill per step, no method inside. | `send-it`, `full-send`, `prep`, `cultivate` |
 | **ours** | Nothing out there does it, so we wrote it, borrowing with credit. | `till`, `soil-test`, `plot`, `pr` |
 
-Rules that came from evidence (see `evals/` and `CHANGELOG.md`):
+Rules that came from evidence (see `CHANGELOG.md`):
 1. **A step is its own skill call, and leaves an artifact the next step needs.** An inline summary of a child skill gets followed instead of the skill.
 2. **Every step writes a receipt** to plan.md (`step · skill · command · result · SHA`). The gate reads receipts. No receipt, not done.
 3. **A brief to a child thread carries facts, never steps.** A step list in a brief replaces the skill.
 4. **A variant is the base plus overrides.** `full-send` = "read send-it and follow it" + the merge.
 5. **Small skills** (aim ≤ 120 lines), detail in `references/`, and every skill ends with an
-   `## In assflow` footer that `scripts/check` matches against the map below.
+   `## In assflow` footer that matches the map below.
 
 ## Map
 
@@ -59,22 +59,15 @@ Which vendor skill serves which step, and the stack shelf `plot` picks from:
 ## Repo
 
 ```
-skills/        ours + glue (8 skills)
-vendor.lock    every vendor skill: repo, commit, path, licence, linked?, visibility, why
-scripts/sync   fetch vendor at the locked commits, link everything (never deletes a real folder)
-scripts/check  lint: names, sizes, footers vs this map, no absolute paths, lock format
-evals/         how we measure whether the skills are followed, and the weekly log
-profile/       personal: the owner's output style (not part of the skills)
-debate/        the design debate that produced this layout
+skills/        our skills
+vendor.lock    every vendor skill: repo, commit, path, licence, linked?, why
+scripts/sync   download vendor skills at those commits and link everything
 ```
 
 ## Improving it
 
-One change per skill per week, each backed by evidence:
-1. Run `evals/funnel.py` (which skills real sessions called, in order) and read receipts in recent plan.md files.
-2. Find the step that is skipped or wrong most often. Change only that.
-3. `scripts/check`, then a fixture run (`evals/README.md`).
-4. Add a CHANGELOG line with the before/after numbers.
+One change per skill per PR, backed by evidence from real threads: which step got skipped, and why.
+Add a CHANGELOG line with what you expect to change. See `CONTRIBUTING.md`.
 
 ## Credits
 
