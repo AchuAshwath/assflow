@@ -47,21 +47,14 @@ Merge with what is there; never remove other keys. Show the diff before you writ
 ## 4. Harness tools
 
 Our skills name harness tools only in `skills/*/references/harness-*.md`. Read the file for your
-harness, and if none exists, write `notes/<harness>.md`: which tool you use to wait on a PR, to ask
-the human a blocking question, and to run a background command.
+harness. If none exists, tell the human which tools you use to wait on a PR and to ask a blocking question.
 
 If your harness has no Skill tool: "Use the `X` skill" means read `<your skills folder>/X/SKILL.md`
 and follow it. (Do not use `../X` from inside a linked folder: links resolve to the vendor repo.)
 
-## 5. Check and report
+## 5. Report
 
-```
-<repo>/scripts/check
-<repo>/scripts/sync --status
-```
-
-Write `notes/<harness>.md` (what you linked, where, anything that did not fit) and show the human
-a table: skill · where linked · ok/collision.
+Run `<repo>/scripts/sync --status` and show the human a table: skill · where linked · ok/collision.
 
 ## Update · uninstall
 
