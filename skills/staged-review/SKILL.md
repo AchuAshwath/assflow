@@ -38,4 +38,4 @@ This skill is `engwire-review` plus overrides. **First, read `<skills folder>/en
 
 ## In assflow
 
-Called by: Engwire Runner, human (`scripts/self-review`) · Uses: engwire-review, differential-review · Next: the report line from `references/post.md`; the caller decides what happens next.
+Called by: Engwire Runner, pr (`scripts/self-review`), human · Uses: engwire-review, differential-review · Next: the report line from `references/post.md`; the caller decides what happens next.

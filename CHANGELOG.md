@@ -4,6 +4,9 @@ Each entry: what changed, why (the evidence), and the number we expect to move.
 
 ## Unreleased
 
+- `pr` starts a self review after it opens the pull request (`staged-review/scripts/self-review`) and acts on the verdict: fix or decline each open finding, push, run it again; stop on `passed` or `needs-human` (`pr/references/self-review.md`).
+  Why: GitHub refuses a review request that names the author, and T3 Code's watcher does not wake on a review from your own account, so the thread that opens the pull request has to start the review and wait for it.
+  Expect: a staged review on above 80% of the pull requests `pr` opens; 0 runs started after a `needs-human` verdict.
 - New skill `staged-review`, with `engwire/` setup notes and `engwire-review` (Engwire) in `vendor.lock`. Stage 1 is the normal review; stage 2 (security and merge risk, `differential-review` on a fresh Fable agent) starts only when stage 1 has no open `high` finding. The state lives in a marker in the review body. A run that does not lower the open count hands over to a person.
   Why: Engwire ran `engwire-review` only (15 runs, 13–30 Nov), with one paragraph on security, and nothing reviewed our own pull requests: GitHub refuses a review request that names the author.
   Expect: every pull request we open gets a staged review; no review thread goes past the run where the open count stops falling.

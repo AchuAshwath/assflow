@@ -51,8 +51,8 @@ Rules that came from evidence (see `CHANGELOG.md`):
 | soil-test | prep, plot, human | none |
 | plot | prep, human | soil-test, api-and-interface-design, deprecation-and-migration, threat-model |
 | cultivate | send-it, human | prep, using-git-worktrees, tdd, property-based-testing, verification-before-completion, code-review, spec-review, simplify, differential-review, interface-review, pr, receiving-code-review, correct |
-| pr | cultivate, human | leaving-pr-comments |
-| staged-review | Engwire Runner, human (`scripts/self-review`) | engwire-review, differential-review |
+| pr | cultivate, human | leaving-pr-comments, staged-review, receiving-code-review |
+| staged-review | Engwire Runner, pr (`scripts/self-review`), human | engwire-review, differential-review |
 
 Which vendor skill serves which step, and the stack shelf `plot` picks from:
 `skills/cultivate/references/skill-map.md`. Where each comes from: `vendor.lock`.
@@ -75,7 +75,7 @@ run does not reduce the open findings, and a person takes over.
 | Whose pull request | What starts the review |
 |---|---|
 | A teammate's, when they ask for your review | Engwire. Setup: `engwire/README.md` |
-| Your own | `skills/staged-review/scripts/self-review <number>` |
+| Your own | the `pr` skill, right after it opens the pull request (`scripts/self-review`) |
 
 ## Improving it
 

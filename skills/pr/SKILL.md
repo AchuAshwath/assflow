@@ -121,8 +121,9 @@ Choose the smallest view that makes the point. Usually one, sometimes two, never
 1. `git push -u origin <branch>`.
 2. `gh pr create --base <base> --title "<the Conventional Commit subject>" --label <bug|enhancement|documentation|...> --body-file -` - open it **ready for review, not as a draft**. Use the label the issue or the brief asks for; check it exists with `gh label list`.
 3. In T3 Code, link the PR to the thread (`link_pull_request` with the full URL) right after creating it.
-4. Do not merge. Do not start watching CI or reviews unless asked; post the link and stop.
-5. After a later push that changes what the PR does, rewrite the body (`gh pr edit <n> --body-file -`) so it matches the diff again, and add a short PR comment saying what changed since the last review (use the `leaving-pr-comments` skill for every comment).
+4. **Start the self review.** GitHub does not let you request your own review, so nothing reviews this PR until a teammate looks. Run `<skills folder>/staged-review/scripts/self-review <n>` from inside the repo, as a background command. A fresh session reviews the pushed commit in two stages and posts one review as you; it takes 10 to 40 minutes. What to do with its result: `references/self-review.md`. If the script is not installed, say so in your reply; never skip it silently.
+5. Do not merge. Do not start watching CI or other people's reviews unless asked. Post the link, then wait for the self review and act on it. Called from `cultivate` under `send-it`: do not wait here; return the PR URL, and handle the result during the watch step.
+6. After a later push that changes what the PR does, rewrite the body (`gh pr edit <n> --body-file -`) so it matches the diff again, and add a short PR comment saying what changed since the last review (use the `leaving-pr-comments` skill for every comment). Then start the self review again, unless its last verdict was `needs-human`.
 
 ## 6. Tell the user
 
@@ -142,4 +143,4 @@ See `references/example.md` for a filled-in body (PR #48 in NeuralgoLyzr/agent-s
 
 ## In assflow
 
-Called by: cultivate, human · Uses: leaving-pr-comments · Next: return the PR URL; never stop at the link when send-it called cultivate — it watches next.
+Called by: cultivate, human · Uses: leaving-pr-comments, staged-review (`scripts/self-review`), receiving-code-review · Next: return the PR URL; never stop at the link when send-it called cultivate — it watches next.
