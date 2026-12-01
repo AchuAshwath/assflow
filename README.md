@@ -30,7 +30,7 @@ Three kinds of skill:
 |---|---|---|
 | **vendor** | A great author already wrote the method. Used as-is, under its original name, pinned in `vendor.lock`. Never copied. | `tdd` (Matt Pocock), `babysit-pr` (Theo), `verification-before-completion` (superpowers) |
 | **glue** | Our order of steps. One named skill per step, no method inside. | `send-it`, `full-send`, `prep`, `cultivate` |
-| **ours** | Nothing out there does it, so we wrote it, borrowing with credit. | `till`, `soil-test`, `plot`, `pr` |
+| **ours** | Nothing out there does it, so we wrote it, borrowing with credit. | `till`, `soil-test`, `plot`, `pr`, `staged-review` |
 
 Rules that came from evidence (see `CHANGELOG.md`):
 1. **A step is its own skill call, and leaves an artifact the next step needs.** An inline summary of a child skill gets followed instead of the skill.
@@ -52,6 +52,7 @@ Rules that came from evidence (see `CHANGELOG.md`):
 | plot | prep, human | soil-test, api-and-interface-design, deprecation-and-migration, threat-model |
 | cultivate | send-it, human | prep, using-git-worktrees, tdd, property-based-testing, verification-before-completion, code-review, spec-review, simplify, differential-review, interface-review, pr, receiving-code-review, correct |
 | pr | cultivate, human | leaving-pr-comments |
+| staged-review | Engwire Runner, human (`scripts/self-review`) | engwire-review, differential-review |
 
 Which vendor skill serves which step, and the stack shelf `plot` picks from:
 `skills/cultivate/references/skill-map.md`. Where each comes from: `vendor.lock`.
@@ -62,7 +63,19 @@ Which vendor skill serves which step, and the stack shelf `plot` picks from:
 skills/        our skills
 vendor.lock    every vendor skill: repo, commit, path, licence, linked?, why
 scripts/sync   download vendor skills at those commits and link everything
+engwire/       set up Engwire to run staged-review when someone asks for your review
 ```
+
+## Reviews
+
+`staged-review` reviews a pull request in two stages and posts one review. Stage 1 is the normal
+review. Stage 2 (security and merge risk) starts only when stage 1 has nothing open. It stops when a
+run does not reduce the open findings, and a person takes over.
+
+| Whose pull request | What starts the review |
+|---|---|
+| A teammate's, when they ask for your review | Engwire. Setup: `engwire/README.md` |
+| Your own | `skills/staged-review/scripts/self-review <number>` |
 
 ## Improving it
 
@@ -75,4 +88,4 @@ Theo Browne (tstack: full-send, full-stop, babysit-pr, leaving-pr-comments) · L
 blast-radius, interrogate, correct, how, why) · Matt Pocock (tdd, grilling, codebase-design,
 diagnosing-bugs, code-review) · Jesse Vincent (superpowers) · Trail of Bits · Every (compound
 engineering: fresh verifier) · Addy Osmani · Anthropic · Jakub Krehel · Emil Kowalski · Vercel ·
-Hamel Husain & Shreya Shankar. Each vendor skill keeps its own licence (see `vendor.lock`).
+Hamel Husain & Shreya Shankar · Konstantin Tarkus (Engwire: engwire-review). Each vendor skill keeps its own licence (see `vendor.lock`).

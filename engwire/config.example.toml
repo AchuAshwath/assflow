@@ -1,0 +1,15 @@
+# Example of ~/.config/engwire/config.toml after engwire/README.md step 3.
+# Do not copy this file as it is: `engwire setup --repo ...` writes the real one,
+# with the right paths for this machine. Then change the two marked values.
+
+[[review]]
+repos = [
+  "acme/api",
+  "acme/web",
+]
+skill = "staged-review"      # changed: was "engwire-review"
+
+[advanced]
+gh_bin = "/opt/homebrew/bin/gh"
+claude_bin = "/Users/you/.local/bin/claude"
+run_timeout = "40m"          # changed: the default is "20m"; one run can do two stages

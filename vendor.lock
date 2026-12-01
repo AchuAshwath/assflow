@@ -41,3 +41,4 @@ evals-start	https://github.com/ai-evals-course/evals-skills	80d5f7b0127c7572ed9e
 mcp-builder	https://github.com/anthropics/skills	e4bb5d960d87126ff3b3a8af1a104b7db67560ba	skills/mcp-builder	Apache-2.0 (per-skill LICENSE.txt)	yes	name-only	router: MCP servers
 postgres-database-migration	https://github.com/timescale/pg-aiguide	1aef6e452b97fae580d57677a807fd0d601ddc7b	skills/postgres-database-migration	Apache-2.0	no	name-only	shelf: no Postgres project yet
 shadcn	https://github.com/shadcn-ui/ui	c1ead5c92572ce6e95dc7bb3221feaf2b3aa59a7	skills/shadcn	MIT	yes	name-only	router: shadcn/ui projects
+engwire-review	https://github.com/engwire/skills	9d00105cc0a059cf0d06e0f259332c5afa49fbe9	skills/engwire-review	MIT	yes	name-only	staged-review: stage 1, and the base it overrides

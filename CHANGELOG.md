@@ -4,6 +4,9 @@ Each entry: what changed, why (the evidence), and the number we expect to move.
 
 ## Unreleased
 
+- New skill `staged-review`, with `engwire/` setup notes and `engwire-review` (Engwire) in `vendor.lock`. Stage 1 is the normal review; stage 2 (security and merge risk, `differential-review` on a fresh Fable agent) starts only when stage 1 has no open `high` finding. The state lives in a marker in the review body. A run that does not lower the open count hands over to a person.
+  Why: Engwire ran `engwire-review` only (15 runs, 13–30 Nov), with one paragraph on security, and nothing reviewed our own pull requests: GitHub refuses a review request that names the author.
+  Expect: every pull request we open gets a staged review; no review thread goes past the run where the open count stops falling.
 - Trimmed to skills only: removed `scripts/check`, `evals/`, `debate/`, `DESIGN.md`, `profile/`, `notes/`. Kept `scripts/sync` (download and link vendor skills). Why: the repo should be skills and markdown; the tooling was more than it needs.
 
 ## v0.1.0 — 2026-11-30

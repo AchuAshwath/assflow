@@ -56,6 +56,11 @@ and follow it. (Do not use `../X` from inside a linked folder: links resolve to 
 
 Run `<repo>/scripts/sync --status` and show the human a table: skill · where linked · ok/collision.
 
+## 6. Engwire (only if the human wants automatic reviews)
+
+Engwire runs the `staged-review` skill when someone asks the human for a review on GitHub.
+Follow `<repo>/engwire/README.md`. It needs steps 1 and 2 done first.
+
 ## Update · uninstall
 
 - Update: `git -C <repo> pull --ff-only && <repo>/scripts/sync`.

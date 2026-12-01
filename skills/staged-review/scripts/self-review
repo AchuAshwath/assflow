@@ -1,0 +1,94 @@
+#!/usr/bin/env bash
+# self-review: run the staged-review skill on a pull request you opened.
+#
+# GitHub refuses a review request that names the pull request's author, so
+# Engwire never sees your own pull requests. This script does for them what
+# Engwire does for a teammate's: a fresh Claude Code session, in a detached
+# checkout of the pushed commit, runs `/staged-review owner/repo#n at <sha>`
+# and posts one review as you.
+#
+#   self-review [<pr-number>]     run from inside the pull request's repository
+#
+# It takes 10 to 40 minutes. Run it as a background command and wait for it.
+# Stdout: the log path, then the skill's report line.
+# Exit: 0 passed · 1 findings open · 3 needs a human · 2 no verdict (bad input, or the run failed)
+#
+# Env:
+#   CLAUDE_BIN                 the claude binary                (default: claude on PATH)
+#   STAGED_REVIEW_TIMEOUT      seconds before the run is stopped (default 2700)
+#   STAGED_REVIEW_LOG_DIR      where transcripts go             (default ~/.local/state/staged-review)
+set -euo pipefail
+
+say() { printf '%s\n' "$*"; }
+die() { say "self-review: $*" >&2; exit 2; }
+
+claude_bin="${CLAUDE_BIN:-$(command -v claude || true)}"
+[ -n "$claude_bin" ] || die "no claude binary on PATH; set CLAUDE_BIN"
+command -v gh >/dev/null || die "no gh on PATH"
+LIMIT="${STAGED_REVIEW_TIMEOUT:-2700}"
+LOG_DIR="${STAGED_REVIEW_LOG_DIR:-$HOME/.local/state/staged-review}"
+
+top="$(git rev-parse --show-toplevel 2>/dev/null)" || die "not inside a git repository"
+cd "$top"
+
+case "${1:-}" in
+  "") fields="$(gh pr view --json number,headRefOid,state,url --jq '[.number,.headRefOid,.state,.url]|@tsv')" \
+        || die "no pull request for this branch; pass its number" ;;
+  *[!0-9]*) die "usage: self-review [<pr-number>]" ;;
+  *) fields="$(gh pr view "$1" --json number,headRefOid,state,url --jq '[.number,.headRefOid,.state,.url]|@tsv')" \
+        || die "could not read pull request #$1" ;;
+esac
+IFS=$'\t' read -r number sha state url <<<"$fields"
+[ "$state" = "OPEN" ] || die "pull request #$number is $state"
+
+# owner/repo from the pull request URL, so a fork remote cannot point this elsewhere
+repo="${url#https://github.com/}"; repo="${repo%/pull/*}"
+
+# The review reads the commit that is on GitHub. Normally you just pushed it.
+git cat-file -e "$sha^{commit}" 2>/dev/null \
+  || git fetch --quiet --no-tags origin "pull/$number/head" \
+  || die "commit $sha is not here and could not be fetched"
+
+mkdir -p "$LOG_DIR"
+log="$LOG_DIR/${repo//\//_}-$number-${sha:0:7}-$(date +%Y%m%dT%H%M%S).log"
+work="$(mktemp -d)"
+checkout="$work/checkout"
+cleanup() {
+  git worktree remove --force "$checkout" >/dev/null 2>&1 || true
+  rm -rf "$work"
+}
+trap cleanup EXIT
+git worktree add --quiet --detach "$checkout" "$sha"
+
+# A fresh session: nothing of the thread that started this may leak into it.
+# CLAUDE_CONFIG_DIR stays, because it says where your skills and login live.
+for name in $(compgen -v | grep -E '^CLAUDE' || true); do
+  [ "$name" = "CLAUDE_CONFIG_DIR" ] || unset "$name"
+done
+
+say "self-review: $repo#$number at ${sha:0:7}, log $log"
+(
+  cd "$checkout"
+  GH_REPO="$repo" GH_PROMPT_DISABLED=1 \
+    exec "$claude_bin" --setting-sources user -p "/staged-review $repo#$number at $sha"
+) >"$log" 2>&1 </dev/null &
+run=$!
+( sleep "$LIMIT"; kill -TERM "$run" 2>/dev/null ) &
+watchdog=$!
+status=0
+wait "$run" || status=$?
+kill "$watchdog" 2>/dev/null || true
+
+line="$(grep -E '^staged-review: ' "$log" | tail -n 1 || true)"
+if [ -z "$line" ]; then
+  say "self-review: no verdict (claude exited $status). Last lines of $log:"
+  tail -n 15 "$log" || true
+  exit 2
+fi
+say "$line"
+case "$line" in
+  "staged-review: passed"*) exit 0 ;;
+  "staged-review: open"*) exit 1 ;;
+  "staged-review: needs-human"*) exit 3 ;;
+  *) exit 2 ;;
+esac
