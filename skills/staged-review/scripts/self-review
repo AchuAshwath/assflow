@@ -61,10 +61,12 @@ trap cleanup EXIT
 git worktree add --quiet --detach "$checkout" "$sha"
 
 # A fresh session: nothing of the thread that started this may leak into it.
-# CLAUDE_CONFIG_DIR stays, because it says where your skills and login live.
-for name in $(compgen -v | grep -E '^CLAUDE' || true); do
-  [ "$name" = "CLAUDE_CONFIG_DIR" ] || unset "$name"
-done
+# Only the session's own variables go. The ones people log in or pick a provider
+# with (CLAUDE_CONFIG_DIR, CLAUDE_CODE_USE_BEDROCK, CLAUDE_CODE_OAUTH_TOKEN, ...) stay.
+unset CLAUDECODE CLAUDE_PID CLAUDE_EFFORT CLAUDE_AGENT_SDK_VERSION \
+  CLAUDE_CODE_ENTRYPOINT CLAUDE_CODE_EXECPATH CLAUDE_CODE_SESSION_ID \
+  CLAUDE_CODE_CHILD_SESSION CLAUDE_CODE_SESSION_ATTENDED CLAUDE_CODE_CHILD_NOTES_DIR \
+  CLAUDE_CODE_MESSAGING_SOCKET CLAUDE_CODE_MESSAGING_TOKEN
 
 say "self-review: $repo#$number at ${sha:0:7}, log $log"
 (
@@ -73,11 +75,20 @@ say "self-review: $repo#$number at ${sha:0:7}, log $log"
     exec "$claude_bin" --setting-sources user -p "/staged-review $repo#$number at $sha"
 ) >"$log" 2>&1 </dev/null &
 run=$!
-( sleep "$LIMIT"; kill -TERM "$run" 2>/dev/null ) &
+# The watchdog holds no output of ours, and its sleep dies with it: a caller that
+# reads this script to end-of-file must not wait for the rest of the limit.
+(
+  exec >/dev/null 2>&1
+  sleep "$LIMIT" &
+  nap=$!
+  trap 'kill "$nap"' TERM
+  wait "$nap" && kill -TERM "$run"
+) &
 watchdog=$!
 status=0
 wait "$run" || status=$?
 kill "$watchdog" 2>/dev/null || true
+wait "$watchdog" 2>/dev/null || true
 
 line="$(grep -E '^staged-review: ' "$log" | tail -n 1 || true)"
 if [ -z "$line" ]; then

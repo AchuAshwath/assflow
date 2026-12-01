@@ -32,7 +32,7 @@ Reviewed by: stage 1 `claude-fable-5-2`, stage 2 `claude-fable-5-2`.
 
 **Model line.** Copy your exact model ID from your own system prompt. Take stage 2's from what its agent returned. Never guess; write `not stated` if a model is not stated. When stage 2 did not run, name stage 1 only.
 
-**Marker.** The last line, on one line, valid JSON, with the full sha. `open` lists the IDs that are open after this run.
+**Marker.** The last line, on one line, valid JSON, with the full sha. `open` lists the IDs that are open after this run. `read` is `true` only when the stage finished a read of the whole diff, in this run or an earlier one. A stage that started and did not complete is `false`, so the next run reads all of it.
 
 ## Inline comments
 

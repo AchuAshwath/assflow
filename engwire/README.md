@@ -24,16 +24,22 @@ All three must exist. Engwire loads user skills only, from `~/.claude/skills`.
 
 ## 2. Install Engwire
 
+Pin one release. This binary starts agents with the human's `gh` login, so it is pinned like every
+skill in `vendor.lock`. The version tested with these notes is `0.3.0`; use another only when the
+human names it.
+
 ```
-curl -fsSL https://engwire.com/install.sh | sh
+curl -fsSL https://engwire.com/install.sh | ENGWIRE_VERSION=0.3.0 sh
 engwire --version
 ```
 
 It also needs `gh` 2.31 or newer, logged in, and Claude Code.
 
-macOS: if the binary is killed at once (exit 137), the release build failed the signature check.
-Build it from source instead: clone `github.com/engwire/engwire`, run `bun install` and
-`bun run build`, and copy `dist/engwire-darwin-arm64` to `~/.local/bin/engwire`.
+macOS: if the binary is killed at once (exit 137), it failed the signature check. Stop and tell the
+human: a killed binary is also what a tampered release looks like. Build from source only when they
+say so, and only from the tag of the same release: clone `github.com/engwire/engwire`,
+`git checkout v0.3.0`, run `bun install` and `bun run build`, and copy `dist/engwire-darwin-arm64`
+to `~/.local/bin/engwire`.
 
 ## 3. Write the config
 
