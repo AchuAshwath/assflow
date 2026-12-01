@@ -33,6 +33,8 @@ curl -fsSL https://engwire.com/install.sh | ENGWIRE_VERSION=0.3.0 sh
 engwire --version
 ```
 
+`engwire --version` must print `0.3.0`. If it prints anything else, stop and tell the human.
+
 It also needs `gh` 2.31 or newer, logged in, and Claude Code.
 
 macOS: if the binary is killed at once (exit 137), it failed the signature check. Stop and tell the
