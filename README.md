@@ -28,7 +28,7 @@ Three kinds of skill:
 
 | Kind | What it is | Examples |
 |---|---|---|
-| **vendor** | A great author already wrote the method. Used as-is, under its original name, pinned in `vendor.lock`. Never copied. | `tdd` (Matt Pocock), `babysit-pr` (Theo), `verification-before-completion` (superpowers) |
+| **vendor** | A great author already wrote the method. Used as-is, under its original name, pinned in `vendor.lock`. Never copied. An **add-on** in `vendor-extend/<name>/` is appended at sync, under `## In assflow`; delete the folder to drop it. | `tdd` (Matt Pocock), `babysit-pr` (Theo), `verification-before-completion` (superpowers) |
 | **glue** | Our order of steps. One named skill per step, no method inside. | `send-it`, `full-send`, `prep`, `cultivate` |
 | **ours** | Nothing out there does it, so we wrote it, borrowing with credit. | `till`, `soil-test`, `plot`, `pr` |
 
@@ -62,6 +62,7 @@ Which vendor skill serves which step, and the stack shelf `plot` picks from:
 skills/        our skills
 vendor.lock    every vendor skill: repo, commit, path, licence, linked?, why
 scripts/sync   download vendor skills at those commits and link everything
+vendor-extend/ add-ons appended to a vendor skill at sync (babysit-pr: self review)
 ```
 
 ## Improving it

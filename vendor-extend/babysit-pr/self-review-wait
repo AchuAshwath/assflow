@@ -1,0 +1,54 @@
+#!/usr/bin/env bash
+# self-review-wait: wait for your own next review on a pull request.
+#
+# A reviewer that runs as you (Engwire with the `self-review` label) posts its
+# review from your own account, and watchers that skip your own activity never
+# report it. This waits for that one review, then exits.
+#
+#   self-review-wait <pr> [--repo owner/name] [--label self-review] [--timeout 30m]
+#
+# Exit 0: the review arrived; prints its URL.
+# Exit 1: timeout, or the pull request closed.
+# Exit 2: bad input, or you never added the label.
+#
+# "Next" means submitted at or after the newest time you added the label.
+# One GitHub REST read a minute, and it always ends.
+set -euo pipefail
+
+pr="" repo="" label="self-review" timeout="30m"
+while [ $# -gt 0 ]; do
+  case "$1" in
+    --repo) repo="${2:-}"; shift 2 ;;
+    --label) label="${2:-}"; shift 2 ;;
+    --timeout) timeout="${2:-}"; shift 2 ;;
+    -h|--help) sed -n '2,15p' "$0"; exit 0 ;;
+    *) [ -z "$pr" ] && pr="$1" || { echo "unexpected argument: $1" >&2; exit 2; }; shift ;;
+  esac
+done
+[[ "$pr" =~ ^[0-9]+$ ]] || { echo "usage: self-review-wait <pr> [--repo owner/name] [--label name] [--timeout 30m]" >&2; exit 2; }
+case "$timeout" in
+  *m) limit=$(( ${timeout%m} * 60 )) ;;
+  *s) limit=${timeout%s} ;;
+  *h) limit=$(( ${timeout%h} * 3600 )) ;;
+  *) echo "timeout must look like 45s, 30m or 1h" >&2; exit 2 ;;
+esac
+[ -n "$repo" ] || repo="$(gh repo view --json nameWithOwner --jq .nameWithOwner)"
+me="$(gh api user --jq .login)"
+want="$(printf '%s' "$label" | tr '[:upper:]' '[:lower:]')"
+
+# Newest time you added the label. Label names match without case, as on GitHub.
+since="$(gh api --paginate "repos/$repo/issues/$pr/events?per_page=100" \
+  --jq ".[] | select(.event == \"labeled\" and .actor.login == \"$me\" and (.label.name | ascii_downcase) == \"$want\") | .created_at" | sort | tail -1)"
+[ -n "$since" ] || { echo "you have not added the label '$label' to $repo#$pr" >&2; exit 2; }
+echo "waiting for your review of $repo#$pr submitted at or after $since (label added), up to $timeout" >&2
+
+deadline=$(( $(date +%s) + limit ))
+while :; do
+  url="$(gh api --paginate "repos/$repo/pulls/$pr/reviews?per_page=100" \
+    --jq ".[] | select(.user.login == \"$me\" and .submitted_at >= \"$since\") | .html_url" | tail -1)"
+  if [ -n "$url" ]; then echo "$url"; exit 0; fi
+  state="$(gh api "repos/$repo/pulls/$pr" --jq .state)"
+  [ "$state" = "open" ] || { echo "$repo#$pr is $state" >&2; exit 1; }
+  [ "$(date +%s)" -lt "$deadline" ] || { echo "no review after $timeout. Is the reviewer running? (engwire status)" >&2; exit 1; }
+  sleep 60
+done
