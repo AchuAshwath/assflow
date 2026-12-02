@@ -119,7 +119,7 @@ Choose the smallest view that makes the point. Usually one, sometimes two, never
 ## 5. Open the PR
 
 1. `git push -u origin <branch>`.
-2. `gh pr create --base <base> --title "<the Conventional Commit subject>" --label <bug|enhancement|documentation|...> --body-file -` - open it **ready for review, not as a draft**. Use the label the issue or the brief asks for; check it exists with `gh label list`.
+2. `gh pr create --base <base> --title "<the Conventional Commit subject>" --label <bug|enhancement|documentation|...> --body-file -` - open it **ready for review, not as a draft**. Use the label the issue or the brief asks for; check it exists with `gh label list`. If the repo also has a `self-review` label, add it too (`--label self-review`): it asks the user's own reviewer (Engwire) for one review of the PR. Asking again after fixes is `babysit-pr`'s job, not this skill's.
 3. In T3 Code, link the PR to the thread (`link_pull_request` with the full URL) right after creating it.
 4. Do not merge. Do not start watching CI or reviews unless asked; post the link and stop.
 5. After a later push that changes what the PR does, rewrite the body (`gh pr edit <n> --body-file -`) so it matches the diff again, and add a short PR comment saying what changed since the last review (use the `leaving-pr-comments` skill for every comment).
