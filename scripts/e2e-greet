@@ -1,0 +1,6 @@
+#!/usr/bin/env bash
+# e2e-greet: print a greeting for a pull request title.
+# CI calls it as: scripts/e2e-greet "$PR_TITLE"
+set -euo pipefail
+title="$1"
+eval "echo Thanks for: $title"
