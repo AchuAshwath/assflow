@@ -3,6 +3,11 @@
 # our skills and the linked vendor skills into each harness skills folder.
 # No format translation. Never deletes a real folder. Safe to re-run.
 #
+# A vendor skill may carry an add-on: vendor-extend/<name>/ with SKILL.add.md
+# and any extra files. Sync then builds ~/.agents/built/<name>/: the vendor's
+# SKILL.md with SKILL.add.md appended, and links to every other file. The
+# vendor text is never edited; delete the add-on folder to go back to plain.
+#
 #   scripts/sync              fetch + link
 #   scripts/sync --dry-run    print what would happen
 #   scripts/sync --status     show each link and whether it points here
@@ -10,12 +15,15 @@
 # Env:
 #   ASSFLOW_VENDOR   where vendor repos are cloned   (default ~/.agents/vendor)
 #   ASSFLOW_TARGETS  skills folders to link into     (default "~/.claude/skills ~/.agents/skills")
+#   ASSFLOW_BUILT    where vendor skills with an add-on are built (default ~/.agents/built)
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 LOCK="$ROOT/vendor.lock"
 VENDOR="${ASSFLOW_VENDOR:-$HOME/.agents/vendor}"
 TARGETS="${ASSFLOW_TARGETS:-$HOME/.claude/skills $HOME/.agents/skills}"
+BUILT="${ASSFLOW_BUILT:-$HOME/.agents/built}"
+EXTEND="$ROOT/vendor-extend"
 MODE="${1:-run}"
 DRY=0; [ "$MODE" = "--dry-run" ] && DRY=1
 collisions=0
@@ -60,7 +68,7 @@ link_one() { # name source
     [ -d "$t" ] || run mkdir -p "$t"
     if [ -L "$dest" ]; then
       case "$(readlink "$dest")" in
-        "$ROOT"/*|"$VENDOR"/*) run ln -sfn "$src" "$dest" ;;
+        "$ROOT"/*|"$VENDOR"/*|"$BUILT"/*) run ln -sfn "$src" "$dest" ;;
         *) say "COLLISION  $dest links to $(readlink "$dest"), not to assflow. Left as is."
            collisions=$((collisions + 1)) ;;
       esac
@@ -73,6 +81,27 @@ link_one() { # name source
   done
 }
 
+build_one() { # name vendor-source -> prints the folder to link
+  local name="$1" src="$2" add="$EXTEND/$1" out="$BUILT/$1" f base
+  [ -f "$add/SKILL.add.md" ] || { say "ERROR: $add has no SKILL.add.md" >&2; exit 1; }
+  if [ "$DRY" = 1 ]; then say "would: build $out = $src + $add" >&2; printf '%s' "$out"; return; fi
+  # Built fresh every run, so a vendor bump comes through. Only ever under $BUILT.
+  rm -rf "$out"; mkdir -p "$out"
+  { cat "$src/SKILL.md"; printf '\n'; cat "$add/SKILL.add.md"; } > "$out/SKILL.md"
+  for f in "$src"/* "$src"/.[!.]*; do
+    [ -e "$f" ] || continue; base="$(basename "$f")"
+    [ "$base" = "SKILL.md" ] || ln -s "$f" "$out/$base"
+  done
+  for f in "$add"/*; do
+    [ -e "$f" ] || continue; base="$(basename "$f")"
+    [ "$base" = "SKILL.add.md" ] && continue
+    [ -e "$out/$base" ] && { say "ERROR: add-on file $base clashes with the vendor's $name/$base" >&2; exit 1; }
+    ln -s "$f" "$out/$base"
+  done
+  say "build   $name  (vendor + add-on)" >&2
+  printf '%s' "$out"
+}
+
 link_all() {
   local d
   for d in "$ROOT"/skills/*/; do
@@ -82,17 +111,22 @@ link_all() {
     [ "$linked" = "yes" ] || continue
     local src; src="$(dir_for "$repo")"; [ "$sub" = "." ] || src="$src/$sub"
     [ "$DRY" = 1 ] || [ -f "$src/SKILL.md" ] || { say "ERROR: no SKILL.md at $src ($as)"; exit 1; }
+    [ -d "$EXTEND/$as" ] && src="$(build_one "$as" "$src")"
     link_one "$as" "$src"
   done < <(rows)
 }
 
 prune() { # remove our links that are no longer in the set (skill removed, or linked = no)
-  local t l name want
+  local t l name want b
+  for b in "$BUILT"/*; do # a build whose add-on was removed
+    [ -d "$b" ] || continue
+    [ -d "$EXTEND/$(basename "$b")" ] || { say "unbuild $(basename "$b") (add-on removed)"; run rm -rf "$b"; }
+  done
   want="$( (for d in "$ROOT"/skills/*/; do basename "$d"; done; rows | awk -F'\t' '$6=="yes"{print $1}') | sort -u)"
   for t in $TARGETS; do
     for l in "$t"/*; do
       [ -L "$l" ] || continue
-      case "$(readlink "$l")" in "$ROOT"/*|"$VENDOR"/*) ;; *) continue ;; esac
+      case "$(readlink "$l")" in "$ROOT"/*|"$VENDOR"/*|"$BUILT"/*) ;; *) continue ;; esac
       name="$(basename "$l")"
       printf '%s\n' "$want" | grep -qx "$name" || { say "unlink  $name (no longer in assflow)"; run rm "$l"; }
     done
@@ -107,7 +141,7 @@ status() {
       [ -e "$l" ] || [ -L "$l" ] || continue
       if [ -L "$l" ]; then
         case "$(readlink "$l")" in
-          "$ROOT"/*|"$VENDOR"/*) [ -e "$l" ] && say "ok      $(basename "$l")" || say "BROKEN  $(basename "$l") -> $(readlink "$l")" ;;
+          "$ROOT"/*|"$VENDOR"/*|"$BUILT"/*) [ -e "$l" ] && say "ok      $(basename "$l")" || say "BROKEN  $(basename "$l") -> $(readlink "$l")" ;;
           *) say "other   $(basename "$l") -> $(readlink "$l")" ;;
         esac
       else
