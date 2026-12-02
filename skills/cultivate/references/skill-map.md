@@ -27,6 +27,7 @@ How to call:
 | cultivate · risky diff | `differential-review` | Use | Trail of Bits |
 | cultivate · UI diff | `interface-review` | Read | Jakub Krehel |
 | PR · watch | `babysit-pr`, `leaving-pr-comments` | Use | Theo (tstack) |
+| PR · self review (Engwire runs it, not an agent) | `engwire-review` | Engwire | Engwire |
 | PR · comments | `receiving-code-review` | Use | superpowers |
 | learn | `correct` | Read | pstack |
 
