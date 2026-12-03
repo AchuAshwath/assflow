@@ -14,20 +14,22 @@ Grow what prep laid out, and prove it grew. cultivate builds from plan.md; it do
 0. **Entry.** plan.md status is approved or `auto`, and `Needed` is empty — else use the `prep` skill and stop. Fresh branch from the plan's base. Other work in flight: use the `using-git-worktrees` skill. Code moved since the plan's Synced SHA in its places → re-run the plan's re-check commands; a fact now wrong → back to prep with the evidence.
    Leaves: receipt `entry`.
 1. **Slices.** For each test-list row, use the `tdd` skill at the plan's `Test at` seam. Input range rows (parsers, money, converters): use the `property-based-testing` skill. Commit rules: `references/slices.md`.
+   - Slices in different areas with `depends on: -`: build each area in its own frontier-tier sub-agent, all started in one message (`references/slices.md` §Parallel areas). Slices in one area stay in order.
    Leaves: one receipt per row with its red SHA and green SHA.
 2. **Wrong versions.** With the real code in place, try 2–5 plausible mistakes; each must turn a test red (`references/test-list.md` §Wrong versions). A survivor = one more slice.
    Leaves: receipt `wrong versions · <n> tried, <n> red` and the table.
 3. **Prove.** Use the `verification-before-completion` skill with the proof for the plan's Kind (`references/proof-kinds.md`). Paste real output. "Inconclusive is not a pass."
+   - A browser click-through that follows written steps and reports what each page shows: a flash-tier sub-agent does the clicking; you judge the result against the plan.
    Leaves: receipt `prove`.
-4. **Review.** Three named steps, in order:
-   1. Use the `code-review` skill (`high` for a risky diff).
-   2. Use the `spec-review` skill against `origin/<base>` with plan.md as the spec.
-   3. Use the `simplify` skill.
-   - plan.md `Risk:` is not `none`: use the `differential-review` skill, and run a fresh verifier briefed from `../soil-test/references/verifier-brief.md`.
-   - UI diff: read `<skills folder>/interface-review/SKILL.md` and follow it (model cannot call it).
+4. **Review.** Start these sub-agents in one message, so they run at the same time on the same diff. Tiers: `../send-it/references/tiers.yaml`. Each one uses its skill, reports findings, and **edits nothing**:
+   - `code-review` skill: frontier tier (`high` for a risky diff). Deep tier when plan.md `Risk:` is not `none`.
+   - `spec-review` skill against `origin/<base>` with plan.md as the spec: everyday tier.
+   - `simplify` skill, report only: everyday tier.
+   - plan.md `Risk:` is not `none`: also the `differential-review` skill and a fresh verifier briefed from `../soil-test/references/verifier-brief.md`, both deep tier.
    - Seed size: `code-review` only; `spec-review` and `simplify` get a skip receipt. Wrong versions: 1–2. Scope still runs.
-   - Fix real findings (commits that fix a review's own findings keep its receipt fresh), say why you skip the rest, then re-run step 3.
-   Leaves: one receipt per review.
+   - UI diff: after they return, read `<skills folder>/interface-review/SKILL.md` and follow it (model cannot call it).
+   When all have returned: fix the real findings in one pass (two findings on the same line: take the one that keeps the plan's behaviour), say why you skip the rest, then re-run step 3.
+   Leaves: one receipt per review, each naming its tier and model.
 5. **Scope + show.** Read the whole diff against "Places touched"; unplanned hunks move to a follow-up. Then the before/after with real values. Attended: stop for OK.
    Leaves: receipt `scope`.
 6. **Ship.** Use the `pr` skill. Needs: fresh receipts 0–5 (a prove or review receipt is stale if product code changed after its SHA — redo it).
