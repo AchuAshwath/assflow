@@ -52,13 +52,28 @@ harness. If none exists, tell the human which tools you use to wait on a PR and 
 If your harness has no Skill tool: "Use the `X` skill" means read `<your skills folder>/X/SKILL.md`
 and follow it. (Do not use `../X` from inside a linked folder: links resolve to the vendor repo.)
 
-## 5. Report
+## 5. Output style
+
+`output-styles/ashwath.md` is how the human wants every reply written. It is not a skill: it must be
+always on. Link it where your harness reads always-on instructions:
+
+- **Claude Code:** `ln -s <repo>/output-styles/ashwath.md ~/.claude/output-styles/ashwath.md`, and
+  `"outputStyle": "ashwath"` in `~/.claude/settings.json`.
+- **Codex:** link it as `~/.codex/AGENTS.md`. If that file already exists, ask the human first.
+- **T3 Code:** nothing to do. It runs Claude Code or Codex, so it uses their setup.
+- **A harness that takes only pasted text** (Cursor user rules, ChatGPT custom instructions): give the
+  human the file body without the frontmatter to paste.
+
+If a real file is already at the target, move it aside (`<name>.bak-<date>`), never delete it.
+
+## 6. Report
 
 Run `<repo>/scripts/sync --status` and show the human a table: skill · where linked · ok/collision.
+Add one row for the output style: where it is linked, or "pasted".
 
 ## Update · uninstall
 
 - Update: `git -C <repo> pull --ff-only && <repo>/scripts/sync`.
 - Bump a vendor: change its `sha` in `vendor.lock` (one commit, with why), then sync.
-- Uninstall: remove the links that `scripts/sync --status` shows as `ok`; nothing else was written,
-  except the `skillOverrides` keys you added.
+- Uninstall: remove the links that `scripts/sync --status` shows as `ok` and the output style link;
+  nothing else was written, except the `skillOverrides` keys and the `outputStyle` setting you added.
