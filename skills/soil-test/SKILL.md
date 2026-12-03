@@ -50,12 +50,15 @@ Kinds: code · data · doc · memory · external.
 
 Use a fresh sub-agent (it gets the claims and the repo, not our reasoning) when a claim is one a bed or field plan depends on, or when there are more than 5 claims. Seed size and plain answers: check inline. "A fresh-context verifier replaces self-graded verification: the author confirming its own claims is anchored." (Every) Brief: `references/verifier-brief.md`.
 
+- **Tier:** everyday (`../send-it/references/tiers.yaml`). Move down to flash when every claim is checked by one command. Move up to deep when the plan's Risk is auth, money, migration or delete.
+- **More than 6 claims:** split them across 2–3 verifiers, started in one message so they run at the same time. Merge their rows into one `facts.tsv`.
+
 ## 5. Attack a plan
 
 Target = the plan file. Before the human sees it:
 - **Seed size:** skip.
-- **Bed size:** one fresh sub-agent gets the plan file and the repo, not the conversation. "Break this plan. Keep only findings you proved by a run or a `file:line`." (pstack `interrogate`: "Leave out anything you did not run.")
-- **Field size or risky work** (money, auth, deletes, data migrations): three attackers with different angles (correctness, blast radius, simpler alternative); give one of them a second model (the Agent tool's `model` option; tstack `council` is the three-model version).
+- **Bed size:** one fresh sub-agent, frontier tier, gets the plan file and the repo, not the conversation. "Break this plan. Keep only findings you proved by a run or a `file:line`." (pstack `interrogate`: "Leave out anything you did not run.")
+- **Field size or risky work** (money, auth, deletes, data migrations): three attackers with different angles (correctness, blast radius, simpler alternative), started in one message, all on the deep tier (tstack `council` is the three-model version).
 - Each proven finding changes the plan or becomes a named risk. Record in the plan: `Attack: who, proven findings, what changed`.
 
 ## Output

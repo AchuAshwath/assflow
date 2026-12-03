@@ -4,6 +4,8 @@ Each entry: what changed, why (the evidence), and the number we expect to move.
 
 ## Unreleased
 
+- `soil-test`: verifiers run on the everyday tier (flash when each claim is one command, deep for risky plans), split across 2–3 parallel verifiers above 6 claims; the bed attacker is frontier, field or risky attackers are deep. Why: in 18 v0.1.0 runs, verifiers found wrong facts in 10 of 25 plans and every attack (18 of 18) found 3–10 proven problems, so attack keeps the strongest model; soil-test took 5.5 min per run with one verifier. Expect: soil-test under 3.5 min per run, wrong facts still caught.
+
 - Added `skills/send-it/references/tiers.yaml`: four tiers (deep, frontier, everyday, flash), each with a preferred model and effort; skills name only a tier. Receipts name the tier and model each sub-agent ran on; SETUP §4b asks the human for their models on a new harness. Why: audit of 18 v0.1.0 runs (30 Nov–3 Dec): 302 of 374 sub-agents ran on Opus, including mechanical work (simplify angles, browser checks); a run averaged 54 min of active work and $15 API-equivalent. Expect: under half of sub-agents on Opus, with the tier visible in every receipt.
 
 - Added `output-styles/ashwath.md`, rewritten from the old `~/.claude/output-styles/ashwath.md`, and SETUP.md §5 to link it per harness. Why: about 30 replies in 40 days lost the human ("I don't understand anything", "which PR?"). The old rules "no recaps", "use real names" and "explain a term the first time" made replies lean on IDs and shorthand, and its Files rule banned T3 Code's own file-link format. The new style gives reasons and limits for each wish instead of blunt rules. Expect: fewer "I don't get it" replies in a month of threads.
