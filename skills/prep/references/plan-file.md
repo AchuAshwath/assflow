@@ -44,7 +44,8 @@ Attack: <who attacked, proven findings, what changed>
 ## Build
 Places touched:  <file:line list>
 Blast radius:    <what else could break> · safety fact: <the one fact it is safe because of + how proven>
-Slices:          1. <behaviour> (needs input: no) …
+Slices:          1. <behaviour> (needs input: no · area: be · depends on: -) …
+Contracts:       <where two areas meet: shape, names, one real example> (or "none")
 Test at:         <the public interface each row is tested through, e.g. "POST /orders", "convert_discount()">
 Test list:       | behaviour | input | expected (literal) | source | wrong version caught |
 Skills for cultivate: <1-3 stack skills + why>
