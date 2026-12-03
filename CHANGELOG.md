@@ -4,6 +4,8 @@ Each entry: what changed, why (the evidence), and the number we expect to move.
 
 ## Unreleased
 
+- `cultivate`: code-review, spec-review and simplify run at the same time as report-only sub-agents on their tiers (code-review frontier, deep for risky diffs; spec-review and simplify everyday), then one fix pass; independent areas build in parallel sub-agents with contract questions routed through the parent; browser click-throughs go to a flash sub-agent. Why: in 18 v0.1.0 runs the three reviews ran one after another for 16.5 min per run, and tdd built every area in series for 10.8 min. Expect: the review step under 9 min, and a bed-size run under 45 min of active work.
+
 - `plot`: each slice names its area (repo or package) and what it depends on; where two areas meet, the plan writes the contract (shape, names, one example). Why: most v0.1.0 runs changed worker, be and fe, and tdd built every slice one after another (10.8 min per run); cultivate needs these fields to build independent areas at the same time. Expect: every bed and field plan has area and depends-on on each slice.
 
 - `soil-test`: verifiers run on the everyday tier (flash when each claim is one command, deep for risky plans), split across 2–3 parallel verifiers above 6 claims; the bed attacker is frontier, field or risky attackers are deep. Why: in 18 v0.1.0 runs, verifiers found wrong facts in 10 of 25 plans and every attack (18 of 18) found 3–10 proven problems, so attack keeps the strongest model; soil-test took 5.5 min per run with one verifier. Expect: soil-test under 3.5 min per run, wrong facts still caught.
