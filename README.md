@@ -60,6 +60,7 @@ Which vendor skill serves which step, and the stack shelf `plot` picks from:
 
 ```
 skills/        our skills
+output-styles/ how replies are written (always on, not a skill; SETUP.md §5 links it)
 vendor.lock    every vendor skill: repo, commit, path, licence, linked?, why
 scripts/sync   download vendor skills at those commits and link everything
 vendor-extend/ add-ons appended to a vendor skill at sync (babysit-pr: self review)

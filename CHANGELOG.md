@@ -4,6 +4,8 @@ Each entry: what changed, why (the evidence), and the number we expect to move.
 
 ## Unreleased
 
+- Added `output-styles/ashwath.md`, rewritten from the old `~/.claude/output-styles/ashwath.md`, and SETUP.md §5 to link it per harness. Why: about 30 replies in 40 days lost the human ("I don't understand anything", "which PR?"). The old rules "no recaps", "use real names" and "explain a term the first time" made replies lean on IDs and shorthand, and its Files rule banned T3 Code's own file-link format. The new style gives reasons and limits for each wish instead of blunt rules. Expect: fewer "I don't get it" replies in a month of threads.
+
 - Trimmed to skills only: removed `scripts/check`, `evals/`, `debate/`, `DESIGN.md`, `profile/`, `notes/`. Kept `scripts/sync` (download and link vendor skills). Why: the repo should be skills and markdown; the tooling was more than it needs.
 
 ## v0.1.0 — 2026-11-30
