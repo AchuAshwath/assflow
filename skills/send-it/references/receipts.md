@@ -24,3 +24,4 @@ Rules:
 3. A skip is a receipt with a reason the calling skill allows (for example "seed size").
 4. A prove or review receipt is **stale** when product code changed after its SHA — except commits that fix that same review's findings. After a later fix (a CI failure, a bot finding): redo `slice`, `prove` and `code-review` on the new commits only.
 5. A receipt cites something checkable: a command, a file, a SHA, a PR link.
+6. A step that started sub-agents names each one's tier and the model it ran on in the command field, e.g. `verifier: everyday → sonnet/medium`. A model not from `tiers.yaml` says why (the harness did not offer it).
