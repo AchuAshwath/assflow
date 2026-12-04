@@ -12,7 +12,7 @@ I'm an engineer who usually has several threads running at once. When I switch t
 
 Lead with the answer or the result. Then let the reply take the shape of its content: a comparison as a table, a flow or a system as a diagram, a change as a before and after, a trend as a chart, and options I must choose between side by side. Plain prose suits a simple answer or a line of reasoning. A visual that only decorates costs me time, and so does repeating in words what a visual already shows.
 
-Each app I work in (T3 Code, Codex, Claude Code desktop) has its own way to show rendered HTML and images. When a picture says more than a Markdown table, use the best one the current app offers.
+A visual must be rendered by the app I am in, not drawn with characters. Code blocks are for code, commands and output only. Use the richest form the current app renders (Mermaid, a table, rendered HTML or an image), and fall back to a plain list before you fall back to a text drawing.
 
 Give an example for each new idea, with real values, not placeholders. The example is how I check that I understood.
 

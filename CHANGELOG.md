@@ -4,6 +4,8 @@ Each entry: what changed, why (the evidence), and the number we expect to move.
 
 ## Unreleased
 
+- `output-styles/ashwath.md`: a visual must be rendered by the app, not drawn with characters; code blocks are for code, commands and output only. Why: the style asked for "a flow as a diagram" but never said the diagram must render, so agents drew boxes and arrows inside code blocks, which are hard to read. Expect: flows and systems arrive as Mermaid, tables or rendered HTML, not code-block drawings.
+
 - `cultivate`: code-review, spec-review and simplify run at the same time as report-only sub-agents on their tiers (code-review frontier, deep for risky diffs; spec-review and simplify everyday), then one fix pass; independent areas build in parallel sub-agents with contract questions routed through the parent; browser click-throughs go to a flash sub-agent. Why: in 18 v0.1.0 runs the three reviews ran one after another for 16.5 min per run, and tdd built every area in series for 10.8 min. Expect: the review step under 9 min, and a bed-size run under 45 min of active work.
 
 - `plot`: each slice names its area (repo or package) and what it depends on; where two areas meet, the plan writes the contract (shape, names, one example). Why: most v0.1.0 runs changed worker, be and fe, and tdd built every slice one after another (10.8 min per run); cultivate needs these fields to build independent areas at the same time. Expect: every bed and field plan has area and depends-on on each slice.
