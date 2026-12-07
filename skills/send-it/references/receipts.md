@@ -16,7 +16,7 @@ The proof that a step ran. Each step appends one line to plan.md under `## Recei
 
 Format: `step · skill · command or file · result · head SHA` — five fields, ` · ` between them.
 
-Step names (the first field), fixed: `till` `soil-test` `plot` `attack` `entry` `slice <n>` `wrong versions` `prove` `code-review` `spec-review` `simplify` `differential-review` `interface-review` `scope` `pr` `watch` `fix <n>` `gate` `merge`.
+Step names (the first field), fixed: `till` `soil-test` `plot` `attack` `entry` `slice <n>` `wrong versions` `prove` `code-review` `spec-review` `simplify` `differential-review` `interface-review` `scope` `pr` `handoff` `watch` `fix <n>` `gate` `merge`.
 
 Rules:
 1. Write it when the step ends, never in advance.
@@ -24,4 +24,4 @@ Rules:
 3. A skip is a receipt with a reason the calling skill allows (for example "seed size").
 4. A prove or review receipt is **stale** when product code changed after its SHA — except commits that fix that same review's findings. After a later fix (a CI failure, a bot finding): redo `slice`, `prove` and `code-review` on the new commits only.
 5. A receipt cites something checkable: a command, a file, a SHA, a PR link.
-6. A step that started sub-agents names each one's tier and the model it ran on in the command field, e.g. `verifier: everyday → sonnet/medium`. A model not from `tiers.yaml` says why (the harness did not offer it).
+6. A step that started sub-agents names each one's tier and the model it ran on in the command field, e.g. `verifier: everyday → sonnet/medium`. A model not from `tiers.yaml` says why (the harness did not offer it). A sub-agent that ran on the orchestrator's model because no `model` was passed is a missing receipt.

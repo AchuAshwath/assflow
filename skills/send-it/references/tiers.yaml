@@ -6,6 +6,14 @@
 # Then write the tier and the model you used in the step's receipt
 # (`receipts.md` rule 6).
 #
+# Always pass both `model` and `effort`. A sub-agent started without `model` runs the
+# orchestrator's model, not its tier: from Nov 30 to Dec 7, 225 of 383 sub-agents ran that way
+# (their transcripts show the full id `claude-opus-5-5`, which no tier passes). The built-in
+# Explore agent inherits too, so pass `model` to it as well.
+# The orchestrator (the thread that runs send-it, prep or cultivate) runs on frontier. Start the
+# thread on it; deep is for sub-agents only: per token, Fable used about 4x as much of the
+# weekly limit as Opus (2x the price, and about 2x the limit per dollar; 5 bursts, Dec 2026).
+#
 # A model here is not offered by your harness: pick the closest one it offers for
 # that tier, keep going, and say so in the receipt. Setting up on a new machine or
 # harness: ask the human which model they prefer for each tier and write it here
