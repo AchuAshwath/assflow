@@ -59,8 +59,7 @@ Target = the plan file. Before the human sees it:
 - **Seed size:** skip.
 - **Bed size:** one fresh sub-agent, frontier tier, gets the plan file and the repo, not the conversation. "Break this plan. Keep only findings you proved by a run or a `file:line`." (pstack `interrogate`: "Leave out anything you did not run.")
 - **Field size or risky work** (money, auth, deletes, data migrations): three attackers with different angles, started in one message (tstack `council` is the three-model version): **correctness** on the deep tier; **blast radius** and **simpler alternative** on the frontier tier at `high` effort.
-  Why the split: replaying 3 past deep correctness attacks on frontier/high recalled 8 of 14 findings, missing every scenario the deep attacker proved by running it, while frontier re-running its own attack recalled 6 of 7. The cheaper angles were not replayed; move them back to deep if their receipts stop finding proven problems.
-- Never move an attacker below frontier: an everyday-tier replay recalled 3 of 7 and contradicted a run-proven finding.
+- Never run an attacker below the frontier tier.
 - Each proven finding changes the plan or becomes a named risk. Record in the plan: `Attack: who, proven findings, what changed`.
 
 ## Output
