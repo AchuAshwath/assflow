@@ -21,8 +21,8 @@ Grow what prep laid out, and prove it grew. cultivate builds from plan.md; it do
 3. **Prove.** Use the `verification-before-completion` skill with the proof for the plan's Kind (`references/proof-kinds.md`). Paste real output. "Inconclusive is not a pass."
    - A browser click-through that follows written steps and reports what each page shows: a flash-tier sub-agent does the clicking; you judge the result against the plan.
    Leaves: receipt `prove`.
-4. **Review.** Start these sub-agents in one message, so they run at the same time on the same diff. Tiers: `../send-it/references/tiers.yaml`. Each one uses its skill, reports findings, and **edits nothing**:
-   - `code-review` skill: frontier tier (`high` for a risky diff). Deep tier when plan.md `Risk:` is not `none`.
+4. **Review.** Start these sub-agents in one message, so they run at the same time on the same diff. Tiers: `../send-it/references/tiers.yaml` (pass `model` and `effort` to each). Give each the diff as `<base SHA>..<head SHA>` and the plan path, not pasted diff text. Each one uses its skill, reports findings, and **edits nothing**:
+   - `code-review` skill with its level named in the call (`medium`; `high` when plan.md `Risk:` is not `none`), so it does not reuse a level typed earlier: frontier tier. Deep tier when plan.md `Risk:` is not `none`.
    - `spec-review` skill against `origin/<base>` with plan.md as the spec: everyday tier.
    - `simplify` skill, report only: everyday tier.
    - plan.md `Risk:` is not `none`: also the `differential-review` skill and a fresh verifier briefed from `../soil-test/references/verifier-brief.md`, both deep tier.
