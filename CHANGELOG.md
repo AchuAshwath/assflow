@@ -4,6 +4,8 @@ Each entry: what changed, why (the evidence), and the number we expect to move.
 
 ## Unreleased
 
+- `soil-test`: on field-size or risky plans, only the correctness attacker runs on the deep tier; blast-radius and simpler-alternative attackers run on frontier at high effort; attackers never go below frontier. Why: Dec 7 replays — frontier/high recalled 8/14 of deep's correctness findings (all misses were run-proven) against 6/7 when re-running its own; everyday recalled 3/7 and contradicted a run-proven finding; deep tokens weigh about 4x frontier's on the weekly limit. Expect: risky-plan attack spend on the deep tier cut by about two thirds, with correctness findings unchanged.
+
 - `prep`: when a plan is approved, prep tells the human the build can start fresh (`/clear` or a new thread, then `cultivate <plan path>`). Why: Nov 28–Dec 7, main threads above 150k tokens made 68% of cache-read cost on this seat; the plan file already carries everything cultivate reads. Expect: attended builds start under 50k tokens of context.
 
 - `till`: fan-out sub-agents name a tier — everyday for an end-to-end sub-area, flash for a pattern sweep — and pass `model` even to Explore. Why: Explore and unnamed sub-agents ran on Opus (15 of 19 Explore runs Nov 30–Dec 7); a replay of a past Opus sweep on Haiku found 2/2 of its hits at about 1/6 the cost, while the same Haiku skipped a downstream trace, so end-to-end reading stays on everyday. Expect: no till sub-agent on the orchestrator's model.
