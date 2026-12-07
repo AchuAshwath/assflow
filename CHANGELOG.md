@@ -4,6 +4,8 @@ Each entry: what changed, why (the evidence), and the number we expect to move.
 
 ## Unreleased
 
+- `till`: fan-out sub-agents name a tier — everyday for an end-to-end sub-area, flash for a pattern sweep — and pass `model` even to Explore. Why: Explore and unnamed sub-agents ran on Opus (15 of 19 Explore runs Nov 30–Dec 7); a replay of a past Opus sweep on Haiku found 2/2 of its hits at about 1/6 the cost, while the same Haiku skipped a downstream trace, so end-to-end reading stays on everyday. Expect: no till sub-agent on the orchestrator's model.
+
 - `output-styles/ashwath.md`: a visual must be rendered by the app, not drawn with characters; code blocks are for code, commands and output only. Why: the style asked for "a flow as a diagram" but never said the diagram must render, so agents drew boxes and arrows inside code blocks, which are hard to read. Expect: flows and systems arrive as Mermaid, tables or rendered HTML, not code-block drawings.
 
 - `cultivate`: code-review, spec-review and simplify run at the same time as report-only sub-agents on their tiers (code-review frontier, deep for risky diffs; spec-review and simplify everyday), then one fix pass; independent areas build in parallel sub-agents with contract questions routed through the parent; browser click-throughs go to a flash sub-agent. Why: in 18 v0.1.0 runs the three reviews ran one after another for 16.5 min per run, and tdd built every area in series for 10.8 min. Expect: the review step under 9 min, and a bed-size run under 45 min of active work.
