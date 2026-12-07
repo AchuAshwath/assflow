@@ -13,6 +13,32 @@ send it: fix the discount rounding on /orders
    └─ gate        receipts fresh · checks green · findings answered · mergeable → report
 ```
 
+## The idea: the engineer is the gardener
+
+Writing code is cheap now. A model writes in seconds what took an engineer fifteen minutes, and it
+can read a whole codebase. What is still scarce is judgement: which questions to ask before saying
+"done", and what the agent keeps in its context when it decides.
+
+So the engineer is the gardener. The gardener picks the plants (the stack), arranges them (which
+file goes where, which pattern a feature follows) and sets the pattern. Agents keep the garden and
+grow it along that pattern. When something new needs a new pattern, the gardener designs it and
+writes it into the repo's `AGENTS.md`, and the agents follow it from then on.
+
+Skills are the gardener's experience, written once:
+
+1. **Say less.** The human should not repeat good practice every time. The agent looks it up.
+2. **Nudge, don't order.** A skill is a conscience, not a manual: short, always present, and it
+   asks the question the agent would not ask on its own (regression, edge cases, who else reads
+   this, performance, security, latency).
+3. **Spend well.** Context, tokens and time are the budget. A strong model looks first and judges
+   last; cheaper models build in between, in parallel; programs check what a program can check.
+
+Prep means preparing, not planning: understand the scope, then decide which tools it needs and make
+them ready. A long plan document is not the goal.
+
+The skills below are being rewritten around this idea. Notes for the rewrite, one idea per row:
+`rethink/ideas.csv` (columns: id, theme, idea, why_or_example, source, status).
+
 ## Install
 
 Point your agent (Claude Code, Codex, Cursor, OpenCode, T3 Code…) at this repo and say:

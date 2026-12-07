@@ -1,0 +1,55 @@
+id,theme,idea,why_or_example,source,status
+P01,philosophy,Writing code is cheap now; judgement and attention are the scarce resources.,A model writes in 3 seconds a function that took the human 15 minutes.,human 2026-12-07,agreed
+P02,philosophy,"The engineer is the gardener. The gardener picks the plants (stack), arranges them (which file goes where, which pattern) and sets the pattern. Agents maintain the garden and grow it along that pattern.",The human decides architecture and patterns; agents extend them.,human 2026-12-07,agreed
+P03,philosophy,"Skills hold the engineer's experience once, so the human says less and types less. The agent refers to the dictionary of skills for how to think and what to follow.",No more repeating 'open the PR like this' every time.,human 2026-12-07,agreed
+P04,philosophy,"Skills are nudges to keep in mind, not orders to follow. Good practice should be present without being told explicitly every time.","A skill is the senior engineer's conscience: short, always present, asks questions.",human 2026-12-07,agreed
+P05,philosophy,"Test for every line in a skill: does it make the agent ask a question it would not ask on its own? If not, it is noise that costs tokens on every run.",,claude 2026-12-07,proposed
+P06,philosophy,Models one-shot a scope well but not to an experienced engineer's level. They autocomplete the missing piece of their context.,"Without skills, Opus does not think about regression tests, fact checks, verifying, or a PR that humans and agents can both read.",human 2026-12-07,agreed
+P07,philosophy,Some classic engineering principles were built for expensive code. Rethink each one from the agent perspective instead of keeping it by habit.,,human 2026-12-07,agreed
+P08,philosophy,"TDD: keep 'prove it before you claim it' (a test is the cheapest proof an agent can run); drop the human-paced ritual (slice commits, hand-made wrong versions).","Wrong versions were chosen from the test list, so they went 5/5 and 6/6 red and never showed a gap.",claude 2026-12-07; x-ray of 70 late review findings 2026-12-07,open
+P09,philosophy,"Move away from 'planning'. Plan documents map out unnecessary things, and the habit is baked into how models plan a scope.",,human 2026-12-07,agreed
+P10,philosophy,"Prep should mean preparing: decide which tools the scope needs, gather them and make them ready. No skill does this today; till, soil-test and cultivate do other jobs.",Prepping is the right word with the wrong content.,human 2026-12-07,agreed
+P11,philosophy,"The first look does not need a full plan or how to write each function. It needs the overview: related files, what is required, which facts to verify.",,human 2026-12-07,agreed
+R01,roles,"A strong model looks at the problem first: related files, what is required, verify certain facts, then hand over to the next agents.",,human 2026-12-07,agreed
+R02,roles,"Cheaper models (Sonnet, Haiku) write the code and tests, in parallel, inside the guardrails.",,human 2026-12-07,agreed
+R03,roles,"A strong model at the end judges the evidence and finds what to fix, using patterns found in past threads.",,human 2026-12-07,agreed
+R04,roles,Strong model at the start (decide what done means) and at the end (judge); cheap models in the middle; programs between.,Review after the fact is the most expensive place to find a missing question: each finding costs a fix round.,claude 2026-12-07,agreed
+R05,roles,Finding the questions stays on a strong model.,In a replay a Sonnet attacker found 3 of the 7 issues the Opus attacker found.,benchmark 2026-12-07,evidence
+R06,roles,Haiku or a small scoped session can give the overview context cheaply.,A read-only sweep on Haiku matched Opus 2/2 at 1/6 of the cost.,human 2026-12-07; benchmark 2026-12-07,agreed
+C01,context,Goal 1: context engineering. Handle the whole context of completing a task well.,,human 2026-12-07,agreed
+C02,context,The agent is self-aware about its context: before work it asks how it will manage context for this task.,,human 2026-12-07,agreed
+C03,context,The agent builds tools on the fly that set it up for success on this task.,,human 2026-12-07,agreed
+C04,context,"If the repo already has the tools or the way of thinking for this scope, start with those.",,human 2026-12-07,agreed
+C05,context,"If the scope can be split, break it into smaller scopes and run them in parallel.",,human 2026-12-07,agreed
+C06,context,Models are trained to use CLI tools; what a command prints is better context than what they recall.,,human 2026-12-07,agreed
+C07,context,"Humans no longer read most code, but agents do and every line costs tokens. Readable now means cheap to load and easy to grep.",,human 2026-12-07; claude 2026-12-07,open
+C08,context,"State lives in files (plan, receipts), not in the conversation; start a fresh context between phases.",Drafted in PRs #17 and #18.,claude 2026-12-07,open
+E01,efficiency,Goal 2: token efficiency.,,human 2026-12-07,agreed
+E02,efficiency,Goal 3: time efficiency. Run testing and verification in parallel.,,human 2026-12-07,agreed
+E03,efficiency,Fable counts about twice its price against the weekly limit; use it only when Opus at high effort falls short.,"Opus about $12 per 1% of the weekly limit, Fable about $6.",usage check 2026-12-07,evidence
+E04,efficiency,Always pass the model to a sub-agent; without it the sub-agent runs on the parent's model.,62% of sub-agents inherited the parent's model.,usage check 2026-12-07,evidence
+E05,efficiency,"Lean variant (Fable only for the correctness attack): cost -51%, tokens -42%, time -26%, hidden tests 9/9; blind review 18/25 against 22/25 for the PR branches.",One run per version.,benchmark 2026-12-07,evidence
+E06,efficiency,"Some steps found almost nothing: claim verifiers 20/20 confirmed, fresh verifier 13/14, nested code-review child repeated its parent word for word.",,x-ray of 70 late review findings 2026-12-07,evidence
+E07,efficiency,"Cap fix rounds at 2 for the same finding, then stop and report.",Drafted in PR #17.,claude 2026-12-07,open
+A01,repo-patterns,Follow the coding standard and patterns already in the repository.,,human 2026-12-07,agreed
+A02,repo-patterns,AGENTS.md gives the repo's practices and architecture patterns; follow it.,,human 2026-12-07,agreed
+A03,repo-patterns,"For a new feature that needs a new pattern, the engineer designs the architecture, updates AGENTS.md and shows the new way to add it.",,human 2026-12-07,agreed
+I01,instincts,"Configurable values (thresholds, limits, timeouts, switches) live in one file and are imported everywhere.","Python: one config module. Changing a threshold should be one edit, not edits in many files.",human 2026-12-07,agreed
+I02,instincts,Reuse functions and values; search before you create. Models do not do this natively.,,human 2026-12-07,agreed
+I03,instincts,Think about performance on the first pass.,"An image in the front end: size, format, lazy loading.",human 2026-12-07,agreed
+I04,instincts,Think about security on the first pass.,,human 2026-12-07,agreed
+I05,instincts,Think about latency and the network on the first pass.,,human 2026-12-07,agreed
+I06,instincts,Follow React best practices in front-end work.,,human 2026-12-07,agreed
+I07,instincts,Think about regression tests: which existing behaviour could this break?,,human 2026-12-07,agreed
+I08,instincts,Verify facts before using them.,,human 2026-12-07,agreed
+I09,instincts,"Edge cases are required questions, not advice. Inputs: None, blank, case, max length, overflow, aliases, NUL. Write endpoints: auth, CSRF, concurrent duplicate, error status. Regex rules: negation, synonyms, punctuation.",26 of 70 late findings were edge cases the plan mentioned only as advice.,x-ray of 70 late review findings 2026-12-07,proposed
+I10,instincts,Ask who else reads or writes what you change: invariants and downstream consumers.,Unshelving a work left its award behind; a full-send hand-off never merged.,x-ray of 70 late review findings 2026-12-07,proposed
+I11,instincts,"Anything changed after the first look (fixes, comments, PR body, numbers) gets checked again.","15 of 70 late findings came in after planning, two from the attack's own fixes.",x-ray of 70 late review findings 2026-12-07,proposed
+I12,instincts,"Reviewers get the decisions already made, so they do not raise them again.",7 of 26 benchmark findings re-raised decided items.,x-ray of 70 late review findings 2026-12-07,proposed
+Q01,pr,Write the PR so both humans and agents can read it.,,human 2026-12-07,agreed
+T01,tooling,Tooling that detects these problems is repo-specific; discuss it in its own thread.,,human 2026-12-07,agreed
+T02,tooling,Prefer a program to a model for any check with a computable answer.,"diff-cover on new lines, mutation testing on changed lines, pytest-randomly, the repo's own --check scripts.",x-ray of 70 late review findings 2026-12-07,proposed
+W01,way-of-working,"Explore together: ponder, learn concepts the human may not know yet, prototype and test ideas, then put them in skills.",,human 2026-12-07,agreed
+W02,way-of-working,"Study best-practice skill sets, pstack first; it has ideas close to ours.",,human 2026-12-07,agreed
+W03,way-of-working,"After collecting, group the notes and decide what kind of instruction each is and which part of which skill it belongs to.",,human 2026-12-07,agreed
+W04,way-of-working,Test ideas cheaply on the benchmark task before adopting them.,"SWE-bench Pro Open Library task, hidden tests plus a blind reviewer.",claude 2026-12-07,proposed
