@@ -32,7 +32,7 @@ A child that returns ("Prepped", "Ready", the PR link) is not your stop. Go to t
 
 ## Context
 
-plan.md and its receipts hold everything a later step needs. Earlier tool output does not. Each request re-sends the whole conversation: from Nov 28 to Dec 7, main threads above 150k tokens made 68% of cache-read cost, and 57 PR-watch wake-ups after an hour idle re-wrote about 146k tokens each.
+plan.md and its receipts hold everything a later step needs; earlier conversation does not.
 
 - After step 2, when this thread is long (well past 100k tokens) and the harness can start a fresh thread, start one in the same worktree with `send it: watch <PR URL>. Plan: <plan path>`, write a `handoff` receipt (the new thread and the brief), and stop here; the new thread watches and gates. T3 Code: `references/harness-t3.md`.
 
