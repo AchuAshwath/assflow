@@ -70,6 +70,7 @@ Helpers, when the router row names them (at most 3):
 - **Plan, discuss mode:** show the park list once, then wait for a go word. Mark the plan `approved by <who> <time>`. prep ends here.
   - A word that only approves ("approve", "looks good") → give the next step: "say go to build".
   - A word that asks to build ("go", "do the recommended", "lets do B", "build it") → prep is done; the build request is `cultivate`'s to take.
+  - With the approval, say once that the plan file holds all the build needs, so the build can start in a fresh context: `/clear` in a terminal (or a new thread), then `cultivate <absolute plan path>`. The prep conversation is often 100k+ tokens, and every build request would re-send it.
 - **Plan, yolo mode:** status `auto`. Return the absolute plan path to the caller (`send-it`) or tell the human the next step.
 - **Field size, after the go:** offer to start the slices marked "needs input: no" in their own threads, each briefed with `../cultivate/references/brief.md`.
 
