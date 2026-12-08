@@ -4,6 +4,8 @@ Each entry: what changed, why (the evidence), and the number we expect to move.
 
 ## Unreleased
 
+- `prep`: when a plan is approved, prep tells the human the build can start fresh (`/clear` or a new thread, then `cultivate <plan path>`). Why: Nov 28–Dec 7, main threads above 150k tokens made 68% of cache-read cost on this seat; the plan file already carries everything cultivate reads. Expect: attended builds start under 50k tokens of context.
+
 - `till`: fan-out sub-agents name a tier — everyday for an end-to-end sub-area, flash for a pattern sweep — and pass `model` even to Explore. Why: Explore and unnamed sub-agents ran on Opus (15 of 19 Explore runs Nov 30–Dec 7); a replay of a past Opus sweep on Haiku found 2/2 of its hits at about 1/6 the cost, while the same Haiku skipped a downstream trace, so end-to-end reading stays on everyday. Expect: no till sub-agent on the orchestrator's model.
 
 - `output-styles/ashwath.md`: a visual must be rendered by the app, not drawn with characters; code blocks are for code, commands and output only. Why: the style asked for "a flow as a diagram" but never said the diagram must render, so agents drew boxes and arrows inside code blocks, which are hard to read. Expect: flows and systems arrive as Mermaid, tables or rendered HTML, not code-block drawings.
