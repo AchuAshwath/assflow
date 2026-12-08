@@ -9,6 +9,25 @@ The human is not watching. You own the work from the description to a PR that is
 
 A brief from a parent gives facts and constraints. It never replaces a step below.
 
+## 0. Fresh start (before anything else)
+
+Run in a fresh session. If this conversation holds anything before the message that started you (other work, earlier discussion, a long thread), start a new session and stop here. Skip this when that message is the first in the session, or when it says `Fresh start: yes`.
+
+The new session sees nothing of this one, so the brief must stand alone:
+- the trigger and the task in the user's words: `send it: <task>`, or `/full-send <task>` under full-send;
+- the absolute repo path, the base branch, and the worktree and branch if one exists;
+- every link, file, PR or plan path the user gave, and each decision the user already made here, one line each;
+- `Fresh start: yes`.
+
+Start it with the harness's way to open a session with a clean context:
+- T3 Code: `t3_thread_launch`, a top-level thread in the repo.
+- Claude Code: `claude --bg "<brief>"`, run from the repo.
+- Codex: `codex exec "<brief>"`, run from the repo.
+- Antigravity: `invoke_subagent` with the brief, in its own worktree.
+- None of these: show the human the brief and ask them to run `/clear` (or open a new session) and paste it.
+
+Reply with the new session's link or id and the brief, then stop.
+
 **First:** copy steps 1–4 into your todo tool. Each step appends its receipt to plan.md `## Receipts` (format: `references/receipts.md`).
 
 1. **Plan.** Use the `prep` skill, mode yolo, `Run: send-it`. Skip it if you were given an approved plan path.
