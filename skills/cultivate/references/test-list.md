@@ -20,18 +20,21 @@ Rules:
 5. "Nothing configured" must equal today's behaviour, tested explicitly.
 6. Prefer no new test to a bad test.
 
-The test list is approved with the plan (prep). cultivate writes row 1 first and sees it fail for the right reason; no extra stop here.
+The test list is approved with the plan (prep). cultivate writes every row first and sees each fail for the right reason; no extra stop here.
 
 ## Wrong versions (after green)
 
-With the real code in place, try 2 to 5 plausible wrong versions. Each must turn at least one test red.
+With the real code in place, break it on purpose. Each wrong version must turn at least one test red.
+
+1. **Delete each added guard**, one at a time: every new `if` that rejects or branches, every `raise`, every validation call.
+2. **1–3 plausible mistakes the test list does not name**, so the check is not graded by the same list that wrote the tests.
 
 | Wrong version | Caught by |
 |---|---|
+| delete `if not topic.strip(): raise` | row 4 |
 | plain float division | row 2 |
-| return float always | row 3 |
-| accept bool | row 4 |
+| accept bool | none: add a row |
 
-How: edit the code (or use a small script that writes the wrong version, runs the tests, and restores), then `git diff` must be clean afterwards. A wrong version no test catches = add a row and do one more slice. A mutation-testing tool (it makes wrong versions automatically), if the project has one, does the same at scale.
+How: one script, run in one shell call, that for each wrong version writes it, runs the related tests, records red or green, and restores; then `git diff` must be clean. A wrong version no test catches = add a row, its test and its fix. A mutation-testing tool (it makes wrong versions automatically), if the project has one, does the same at scale.
 
 Both tables go in the `wrong versions` receipt and in the PR body's evidence (the `pr` skill).
