@@ -19,6 +19,7 @@ Rules:
 4. Prefer a property over the whole input range to a few hand-picked cases when the input is a range (see `property-based-testing`).
 5. "Nothing configured" must equal today's behaviour, tested explicitly.
 6. Prefer no new test to a bad test.
+7. **A literal the spec gives (a message, a key, a status code) is asserted exactly, through the real code path.** Not a substring check, and not through a mock that returns the expected value: `assert resp.status_code == 400 and resp.json()["errors"] == ["Discount must be between 0 and 100"]` with the real validator behind it, so a stray full stop fails.
 
 The test list is approved with the plan (prep). cultivate writes every row first and sees each fail for the right reason; no extra stop here.
 
