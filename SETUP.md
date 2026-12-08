@@ -54,8 +54,8 @@ and follow it. (Do not use `../X` from inside a linked folder: links resolve to 
 
 ## 4b. Model tiers
 
-`skills/send-it/references/tiers.yaml` names the preferred model and effort for each tier (deep,
-frontier, everyday, flash). Skills name only the tier. List the models your harness offers. If one
+`skills/send-it/references/tiers.yaml` names the preferred model and effort for each tier
+(frontier, everyday, flash). Skills name only the tier. List the models your harness offers. If one
 in the file is missing, ask the human which model they prefer for that tier, and write their answer
 into the file (a PR, like any other change). Do not pick for them during setup.
 
