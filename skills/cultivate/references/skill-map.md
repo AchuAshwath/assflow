@@ -21,10 +21,9 @@ How to call:
 | plot · auth, money, user data | `threat-model` | Use | Anthropic |
 | soil-test · attack | `interrogate` | Read | pstack |
 | cultivate · entry | `using-git-worktrees` | Use | superpowers |
-| cultivate · slices | `tdd`, `property-based-testing` | Use | Matt Pocock · Trail of Bits |
+| cultivate · tests, then code | `tdd` (how to write a test), `property-based-testing` | Use | Matt Pocock · Trail of Bits |
 | cultivate · prove | `verification-before-completion` | Use | superpowers |
-| cultivate · review | `code-review` → `spec-review` → `simplify` | Use | built-in · Matt Pocock · built-in |
-| cultivate · risky diff | `differential-review` | Use | Trail of Bits |
+| cultivate · review | `code-review`, one reviewer; its brief covers the spec check and, on risky diffs, the security angles | Use | built-in |
 | cultivate · UI diff | `interface-review` | Read | Jakub Krehel |
 | PR · watch | `babysit-pr`, `leaving-pr-comments` | Use | Theo (tstack) |
 | PR · self review (Engwire runs it, not an agent) | `engwire-review` | Engwire | Engwire |

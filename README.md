@@ -7,8 +7,8 @@ proven, reviewed and watched until it is ready — built mostly from the best sk
 send it: fix the discount rounding on /orders
    │
    ├─ prep ──── till → soil-test → plot          plan.md (facts checked, plan attacked)
-   ├─ cultivate ─ tdd per slice → wrong versions → verification-before-completion
-   │              → code-review → spec-review → simplify → pr
+   ├─ cultivate ─ all tests red → code green → wrong versions → verification-before-completion
+   │              → one code-review (spec + security in its brief) → pr
    ├─ babysit-pr  CI, review bots, comments
    └─ gate        receipts fresh · checks green · findings answered · mergeable → report
 ```
@@ -50,7 +50,7 @@ Rules that came from evidence (see `CHANGELOG.md`):
 | till | prep, human | none |
 | soil-test | prep, plot, human | none |
 | plot | prep, human | soil-test, api-and-interface-design, deprecation-and-migration, threat-model |
-| cultivate | send-it, human | prep, using-git-worktrees, tdd, property-based-testing, verification-before-completion, code-review, spec-review, simplify, differential-review, interface-review, pr, receiving-code-review, correct |
+| cultivate | send-it, human | prep, using-git-worktrees, tdd, property-based-testing, verification-before-completion, code-review, interface-review, pr, receiving-code-review, correct |
 | pr | cultivate, human | leaving-pr-comments |
 
 Which vendor skill serves which step, and the stack shelf `plot` picks from:
