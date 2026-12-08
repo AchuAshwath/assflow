@@ -11,6 +11,25 @@ Get the ground ready before anything is planted. prep ends with an **answer**, a
 ask → ANCHOR → till → soil-test → plot (+ attack) → PRESENT / DISCUSS → plan file (approved | auto)
 ```
 
+## 0. Fresh start (before anything else)
+
+Run in a fresh session. If this conversation holds anything before the message that started you (other work, earlier discussion, a long thread), start a new session and stop here. Skip this when that message is the first in the session, when it says `Fresh start: yes`, or when send-it or full-send called you (they start fresh themselves).
+
+The new session sees nothing of this one, so the brief must stand alone:
+- the trigger and the task in the user's words: `prep <task>`, with the mode if the user named one (discuss or yolo);
+- the absolute repo path and the base branch;
+- every link, file or ticket the user gave, and each decision the user already made here, one line each;
+- `Fresh start: yes`.
+
+Start it with the harness's way to open a session with a clean context:
+- T3 Code: `t3_thread_launch`, a top-level thread in the repo.
+- Claude Code: `claude --bg "<brief>"`, run from the repo.
+- Codex: `codex exec "<brief>"`, run from the repo.
+- Antigravity: `invoke_subagent` with the brief, in its own worktree.
+- None of these: show the human the brief and ask them to run `/clear` (or open a new session) and paste it.
+
+Reply with the new session's link or id and the brief, then stop.
+
 ## Mindset
 
 1. **Hold the goal.** Write it in one line first, and come back to it after every side question.
