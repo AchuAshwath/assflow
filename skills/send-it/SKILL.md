@@ -16,6 +16,8 @@ A brief from a parent gives facts and constraints. It never replaces a step belo
 2. **Build.** Use the `cultivate` skill, unattended. Needs: plan.md.
    Leaves: an open PR and receipts for every build step.
 3. **Watch.** Use the `babysit-pr` skill. Each CI failure or real finding: reproduce it, then re-run cultivate steps 1 (a new slice), 3 (prove) and 4.1 (`code-review`) on the new commits only, and push. Receipt `fix <n>`. Harness tools: `references/harness-t3.md` or `references/harness-claude-code.md`.
+   - The same check or finding fails after 2 fix rounds: stop fixing that one, finish the others, then end the run **Blocked** with what each round tried.
+   - Watch from a small context (see Context below).
    Leaves: receipt `watch`.
 4. **Gate.** Ready only when all are true on the latest head:
    - plan.md has a fresh receipt for every step its Size requires (a skip receipt has a reason);
@@ -25,6 +27,14 @@ A brief from a parent gives facts and constraints. It never replaces a step belo
    Leaves: receipt `gate`, then the report.
 
 A child that returns ("Prepped", "Ready", the PR link) is not your stop. Go to the next step.
+
+**Start points:** a plan path → step 2. A plan path and a PR URL → step 3.
+
+## Context
+
+plan.md and its receipts hold everything a later step needs; earlier conversation does not.
+
+- After step 2, when this thread is long (well past 100k tokens) and the harness can start a fresh thread, start one in the same worktree with `send it: watch <PR URL>. Plan: <plan path>` (with `Run: full-send`: `/full-send watch <PR URL>. Plan: <plan path>`, so the new thread can merge), write a `handoff` receipt (the new thread and the brief), and stop here. The new thread is top-level, not a delegated child: it owns the PR, watches it and gates. T3 Code: `references/harness-t3.md`.
 
 ## Permission
 

@@ -6,21 +6,25 @@
 # Then write the tier and the model you used in the step's receipt
 # (`receipts.md` rule 6).
 #
+# Always pass both `model` and `effort`, to the built-in Explore agent too. Without `model`, a
+# sub-agent runs on the orchestrator's model, not its tier.
+# The orchestrator (the thread that runs send-it, prep or cultivate) runs on frontier. The hardest
+# judgement (the correctness attack on a risky plan) is frontier at `high` effort, never a
+# stronger model.
+#
 # A model here is not offered by your harness: pick the closest one it offers for
 # that tier, keep going, and say so in the receipt. Setting up on a new machine or
 # harness: ask the human which model they prefer for each tier and write it here
 # (SETUP.md section 4b).
 #
 # Tiers, by what the work needs:
-#   deep      hardest judgement: attack a risky plan, review auth, money, user data,
-#             a schema or data migration, a delete. Slow and costly is fine.
-#   frontier  the orchestrator and the build: plans, code, finding real bugs.
+#   frontier  the orchestrator, the build, plan attacks and the review: plans, code, finding
+#             real bugs. Skills raise it to `high` effort for risky work.
 #   everyday  multi-step tool use with a verdict: verify claims, check a diff
 #             against a plan or the repo's rules, tidy-ups.
 #   flash     short, well-specified work with a result you can check: run commands,
 #             click through a page and report what it shows, compare two lists, poll.
 
-deep:     { model: fable,  id: claude-fable-5-2,  effort: high }
 frontier: { model: opus,   id: claude-opus-5-5,   effort: medium }
 everyday: { model: sonnet, id: claude-sonnet-5-5, effort: medium }
 flash:    { model: haiku,  id: claude-haiku-5-5,  effort: high }
