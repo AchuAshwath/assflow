@@ -55,6 +55,8 @@ Open:       <what till could not find out>
 
 For an audit or a large area, give each sub-area to a fresh sub-agent with the same report format. Merge the reports; keep each claim's source.
 
+- Tier (`../send-it/references/tiers.yaml`, pass `model` and `effort`, including to the built-in Explore agent): everyday for a sub-area that follows a path end to end; flash for a pattern sweep (find every place a literal, name or call appears); everyday for anything else, so no sub-agent starts without a `model`.
+
 ## In assflow
 
 Called by: prep, human · Uses: none · Next: return the report to prep; `soil-test` checks the claims list.
