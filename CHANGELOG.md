@@ -4,6 +4,8 @@ Each entry: what changed, why (the evidence), and the number we expect to move.
 
 ## Unreleased
 
+- `send-it` (and full-send): step 0, fresh start. Typed into a conversation that already holds other work, send-it starts a new session with a self-contained brief (the trigger and task in the user's words, repo path, base, worktree, every link and decision the user gave, `Fresh start: yes`) and stops; per-harness commands for T3 Code, Claude Code (`claude --bg`), Codex (`codex exec`), Antigravity (`invoke_subagent`), or the human runs `/clear` and pastes it. Why: on 2026-12-08 a `/full-send` typed into a thread already hundreds of thousands of tokens long skipped the `prep`, `cultivate` and `babysit-pr` calls and the watch hand-off; the skill text arrived once and the agent worked from its own summary of it. Main threads above 150k tokens also made 68% of cache-read cost (Nov 28 – Dec 7). Expect: every run starts in a session whose first message is its own brief.
+
 ## v0.2.0 — 2026-12-08
 
 No Fable anywhere; fewer steps that found nothing in benchmark runs (one reviewer instead of five, claims checked inline); edge cases become required test rows; tests are written first in one run (PRs #17–#21, #23). Also since v0.1.0: model tiers, parallel reviews and builds, slice areas, and the output style (PRs #11–#16).
