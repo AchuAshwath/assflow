@@ -1,7 +1,8 @@
 # Skill map
 
-Which skill for which work. `plot` picks 1–3 stack skills from here and writes them in the plan
-("Skills for cultivate"); cultivate loads only those. A skill is a reference to consult, not a must.
+Which skill for which work. `plot` names stack skills from here in the plan ("Skills for cultivate").
+cultivate's `stack` step calls those plus every stack skill whose signal matches the repo or the files
+it touches. A matching signal means the skill is called; it is not optional.
 
 How to call:
 - **Use**: call it by name with the Skill tool ("Use the `tdd` skill"). No Skill tool → read `<skills folder>/<name>/SKILL.md`.
@@ -30,27 +31,28 @@ How to call:
 | PR · comments | `receiving-code-review` | Use | superpowers |
 | learn | `correct` | Read | pstack |
 
-## Stack skills (picked by plot)
+## Stack skills (called by cultivate's `stack` step)
 
-| Work | Skill | Call | Notes |
+| Work | Skill | Call | Signal (any one) |
 |---|---|---|---|
-| React components, hooks, re-renders, bundle size | `vercel-react-best-practices` | Use | server-component parts: Next.js App Router only |
-| Component API shape | `vercel-composition-patterns` | Use | |
-| shadcn/ui project | `shadcn` | Use | runs `npx shadcn info` first |
-| New UI, look and feel | `frontend-design` | Use | |
-| UI polish: spacing, type, colour | `better-ui` | Use | Jakub Krehel |
-| UI review: layout, forms, focus | `web-design-guidelines` | Use | |
-| Motion review | `review-animations` | Read | Emil Kowalski |
-| Accessibility (WCAG 2.2) | `accessibility` | Use | |
-| Charts, dashboards | `dataviz` | Use | Claude only; not in vendor.lock |
-| FastAPI | `fastapi` | Use | ships with the fastapi package; link from the project |
-| Pydantic v2 | `pydantic` | Use | |
-| MongoDB schema · slow query | `mongodb-schema-design` · `mongodb-query-optimizer` | Use | |
-| Python deps · lint | `uv` · `ruff` | Use | ruff: format only lines you touch |
-| Logs, metrics, traces | `observability-and-instrumentation` | Use | Addy Osmani |
-| Docs, ADRs | `documentation-and-adrs` | Use | Addy Osmani |
-| Security audit of a repo | `vuln-scan` | Use | Anthropic; slow, many sub-agents |
-| LLM evals, judges | `evals-start` | Use | Hamel Husain & Shreya Shankar |
-| MCP server | `mcp-builder` | Use | Anthropic |
+| React components, hooks, re-renders, bundle size | `vercel-react-best-practices` | Use | a touched `.tsx`/`.jsx` file, `react` in `package.json`. Server-component parts: Next.js App Router only |
+| Component API shape | `vercel-composition-patterns` | Use | a component's props added or changed |
+| shadcn/ui project | `shadcn` | Use | `components.json` at the repo root; runs `npx shadcn info` first |
+| New UI, look and feel | `frontend-design` | Use | a new page or component |
+| UI polish: spacing, type, colour | `better-ui` | Use | plan Kind is UI and styles change |
+| UI review: layout, forms, focus | `web-design-guidelines` | Use | plan Kind is UI |
+| Motion review | `review-animations` | Read | animation or transition code touched |
+| Accessibility (WCAG 2.2) | `accessibility` | Use | forms, focus, keyboard or ARIA touched |
+| Charts, dashboards | `dataviz` | Use | a chart or dashboard (Claude only; not in vendor.lock) |
+| FastAPI | `fastapi` | Use | `fastapi` imported in a touched file, or in the dependencies (ships with the fastapi package; link from the project) |
+| Pydantic v2 | `pydantic` | Use | `pydantic` imported in a touched file |
+| MongoDB schema · slow query | `mongodb-schema-design` · `mongodb-query-optimizer` | Use | `pymongo`, `motor` or `mongoose` in touched code · a query that the plan says is slow |
+| Python deps | `uv` | Use | `uv.lock`, or `[tool.uv]` in `pyproject.toml` |
+| Python lint and format | `ruff` | Use | `[tool.ruff]` in `pyproject.toml`, `ruff.toml`, or ruff in `.pre-commit-config.yaml`. Format only lines you touch |
+| Logs, metrics, traces | `observability-and-instrumentation` | Use | logging, metrics or tracing code added (Addy Osmani) |
+| Docs, ADRs | `documentation-and-adrs` | Use | docs or an ADR touched (Addy Osmani) |
+| Security audit of a repo | `vuln-scan` | Use | the ask is a security audit (Anthropic; slow, many sub-agents) |
+| LLM evals, judges | `evals-start` | Use | eval or judge code touched |
+| MCP server | `mcp-builder` | Use | an MCP server added or changed |
 
 Not linked yet (in vendor.lock, `linked = no`): `postgres-database-migration` (no Postgres project), `agent-browser` (needs its CLI). Flip `linked` when a row here names them.

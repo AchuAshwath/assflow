@@ -12,7 +12,7 @@ Rules:
 - A commit hook runs the tests? Mark the new test as an expected failure in the test commit (pytest `xfail(strict=True)`, vitest `test.fails`) and remove the mark in the fix commit.
 - Never edit a test to make it pass. If a test was wrong, say which and why, then change it.
 - A behaviour found mid-way: add a row to the test list and the plan's change log. It changes scope → stop (attended) or ask (unattended).
-- Use the stack skills the plan names ("Skills for cultivate") while you write the code, not after.
+- Follow the stack skills and tool help from the `stack` step while you write the tests and the code, not after.
 
 Receipt per area: `slice <n> · tdd · <test command> · red <sha> → green <sha> · <sha>`
 
