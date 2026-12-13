@@ -1,8 +1,5 @@
 # Running the comparison from Cursor CLI and Antigravity
 
-> Depends on the eval harness PR (#28): `evals/run`, `evals/agents/locked_claude.py` and `SETUP.md`
-> named below arrive with it. Merge this page after #28.
-
 `evals/run` drives Claude Code. Harbor 0.28.0 also has built-in agents for Cursor's CLI
 (`cursor-cli`) and for Antigravity (`antigravity-cli`, `antigravity-sdk`), so the same tasks can
 run in those harnesses. This page says what Harbor does for each, how each one loads skills, and
@@ -84,6 +81,21 @@ only, so a Gemini run needs the tier mapping from `SETUP.md` §4b first.
 **What it would measure.** Gemini models on a Google key. It compares harness plus model together,
 not the skill stack alone, unless the same model runs in every harness
 **[unverified: whether Antigravity can run Claude models from the CLI]**.
+
+## Run outside Harbor: assflow in T3 Code's Cursor and Antigravity
+
+On 2026-12-13 each harness got `send it: Add a GET /health endpoint…` on a copy of
+`evals/tasks/instance_mini-api` (assflow at 6902027), run from T3 Code on the Mac **[run]**:
+
+| | Cursor (Composer 2.5) | Antigravity (Gemini 4 Hydrogen, high) |
+|---|---|---|
+| Skills found | yes; it read them from `~/.claude/skills` | yes; T3 links its config `skills` to `~/.gemini/config/skills` |
+| Skills readable | yes | only as real copies: `read_file` refused a link into the assflow checkout ("hardcoded system protection boundary rule") |
+| Workflow | send-it → prep → cultivate, failing test first, 3 wrong versions caught, review, receipts | same, plus `uv`, `ruff`, `fastapi` with `--help` read |
+| Hidden tests (`test_hidden.py`) | 2/2 | 2/2 |
+
+For Antigravity, install copies, not links: `cp -RL` the synced skills into
+`~/.gemini/config/skills`, and copy again after each `scripts/sync`.
 
 ## What is needed before a paid run in either harness
 
