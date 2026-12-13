@@ -8,8 +8,9 @@ sub-agent; agent/claude-code.txt as a fallback), the plan folders evals/run copi
 (agent/prep/), and the re-grade job next to it (<job>-regrade) for the hidden-test reward.
 
 Per trial:
-  chain     share of the workflow skills called: prep, till, soil-test, plot (not at seed size),
-            cultivate, tdd, verification-before-completion, code-review (a sub-agent's call counts)
+  chain     share of the workflow skills called: prep, till, soil-test, plot, cultivate, tdd,
+            verification-before-completion, code-review (a sub-agent's call counts). At seed size
+            till and soil-test may run inline and plot is skipped, so they are left out.
   order     the first calls of those skills come in workflow order (yes / no)
   stack     share of the expected stack skills called (--stack, default ruff,uv,fastapi)
   help      share of the CLIs used (uv, ruff, pytest) whose --help was read before first use
@@ -98,7 +99,8 @@ def score(trial: Path, stack: list[str], regrade: dict) -> dict:
     plan = plan_text(agent_dir)
     size_m = re.search(r"Size:\s*\**\s*(seed|bed|field)", plan)
     size = size_m.group(1) if size_m else "?"
-    expected = [s for s in WORKFLOW if not (s == "plot" and size == "seed")]
+    # Seed size: till and soil-test may run inline (their receipts still count) and plot is skipped.
+    expected = [s for s in WORKFLOW if not (size == "seed" and s in ("till", "soil-test", "plot"))]
     called = [s for s in expected if s in skills]
     firsts = [skills.index(s) for s in WORKFLOW if s in skills]
     receipts = re.findall(r"^\s*-\s*([a-z][a-z -]*?)(?:\s+\d+)?\s+·\s+([^·\n]*)·", plan, re.M)

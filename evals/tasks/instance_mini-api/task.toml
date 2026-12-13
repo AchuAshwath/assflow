@@ -2,7 +2,7 @@ schema_version = "1.4"
 artifacts = []
 
 [task]
-name = "assflow/mini-api"
+name = "assflow/instance_mini-api"
 version = "1.0.0"
 description = "Invocation probe: a one-endpoint FastAPI change that should still run the whole assflow chain."
 authors = []
