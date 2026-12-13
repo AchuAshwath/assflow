@@ -30,6 +30,10 @@ Reply with the new session's link or id and the brief, then stop.
 
 **First:** copy steps 1–4 into your todo tool. Each step appends its receipt to plan.md `## Receipts` (format: `references/receipts.md`).
 
+**Every step runs.** `prep` and `cultivate` are always Skill tool calls, however small the change looks. Size is prep's call, made inside prep: it changes how much each step does (seed: till and soil-test inline, no attack), never whether prep or cultivate runs. Doing a step's work yourself instead of calling its skill (`prep: done inline`, `review: self-review`) is a missing receipt.
+
+**Offline.** No git remote, PR or CI (a sandbox, a local clone): the steps that need them (cultivate's `pr`, watch, the gate's checks and bots) write a skip receipt with the reason `offline`, and the work is committed on a branch. Every other step still runs; a missing remote is never a reason to skip prep or cultivate.
+
 1. **Plan.** Use the `prep` skill, mode yolo, `Run: send-it`. Skip it if you were given an approved plan path.
    Leaves: plan.md with status `auto` or approved.
 2. **Build.** Use the `cultivate` skill, unattended. Needs: plan.md.
@@ -39,7 +43,7 @@ Reply with the new session's link or id and the brief, then stop.
    - Watch from a small context (see Context below).
    Leaves: receipt `watch`.
 4. **Gate.** Ready only when all are true on the latest head:
-   - plan.md has a fresh receipt for every step its Size requires (a skip receipt has a reason);
+   - plan.md has a fresh receipt for every step its Size requires (a skip receipt has a reason): from prep `till`, `soil-test`, and above seed `plot` and `attack`; from cultivate `entry`, `slice <n>`, `wrong versions`, `prove`, `code-review`, `scope`, `pr`. One missing → run that step now; never report Ready without it;
    - required checks are green (or cannot run: say **inconclusive** and why);
    - review bots are done; each finding is fixed or answered with a written reason;
    - the branch is up to date with its base and mergeable.
