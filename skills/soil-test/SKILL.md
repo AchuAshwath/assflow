@@ -1,6 +1,6 @@
 ---
 name: soil-test
-description: Checks that facts are real before they are used in a plan, and attacks a plan before anyone sees it - lists each claim, opens its original source, runs or reads it, and gives a verdict of confirmed, wrong or unverifiable on a certainty ladder, with fresh sub-agents that do not see our conclusions. Use only when the user says "soil-test" ("soil-test this", "/soil-test") or when prep or plot calls it. Not for proving a finished change works (use verification-before-completion).
+description: Use when the user says "soil-test" ("soil-test this", "/soil-test"), or when prep or plot calls it. Not for proving a finished change works (use verification-before-completion).
 ---
 
 # soil-test
