@@ -1,0 +1,90 @@
+#!/usr/bin/env bash
+# Fetch the pinned SWE-bench Pro V2 tasks and check them before any run.
+#
+#   evals/tasks/fetch [list-file]      default list: evals/tasks/pick8.txt
+#   evals/tasks/fetch --all-hard51     every HARD-51 task
+#
+# What it does, all pinned in evals/tasks/hard51.lock:
+#   1. sparse-clones Scale's repo at scale_commit: v2/ docs, tooling, and the listed tasks only
+#   2. checks v2/SHA256SUMS itself against sums_sha256
+#   3. checks every fetched file against v2/SHA256SUMS, and that no file of a listed
+#      task is missing from it
+#   4. checks every listed task is in v2/hard51_ids.txt
+#   5. downloads the HARD-51 split from Hugging Face at hf_revision, checks its sha256,
+#      and checks its instance ids equal v2/hard51_ids.txt
+# Then prints the tasks folder to pass to evals/run. Any mismatch stops with an error.
+#
+# Env: ASSFLOW_TASKS_CACHE  where the checkout goes (default evals/tasks/.cache)
+set -euo pipefail
+
+HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+LOCK="$HERE/hard51.lock"
+CACHE="${ASSFLOW_TASKS_CACHE:-$HERE/.cache}"
+die() { printf 'evals/tasks/fetch: %s\n' "$*" >&2; exit 1; }
+pin() { awk -F'\t' -v k="$1" '$1==k {print $2}' "$LOCK"; }
+sha() { shasum -a 256 "$1" | cut -d' ' -f1; }
+
+REPO="$(pin scale_repo)"; COMMIT="$(pin scale_commit)"
+DIR="$CACHE/SWE-bench_Pro-os-$COMMIT"
+
+# --- which tasks -------------------------------------------------------------------
+ALL=0; LIST="$HERE/pick8.txt"
+case "${1:-}" in --all-hard51) ALL=1 ;; "") ;; *) LIST="$1" ;; esac
+
+# --- 1. sparse checkout at the pinned commit --------------------------------------------
+if [ ! -d "$DIR/.git" ]; then
+  mkdir -p "$CACHE"
+  git clone --quiet --filter=blob:none --no-checkout "$REPO" "$DIR"
+fi
+git -C "$DIR" cat-file -e "$COMMIT^{commit}" 2>/dev/null || git -C "$DIR" fetch --quiet origin
+{ printf '/v2/*.md\n/v2/*.txt\n/v2/SHA256SUMS\n/v2/tooling/\n'; } > "$DIR/.git/info/sparse-checkout.base"
+git -C "$DIR" config core.sparseCheckout true
+cp "$DIR/.git/info/sparse-checkout.base" "$DIR/.git/info/sparse-checkout"
+git -C "$DIR" -c advice.detachedHead=false checkout --quiet "$COMMIT"
+[ "$(git -C "$DIR" rev-parse HEAD)" = "$COMMIT" ] || die "checkout is not at $COMMIT"
+
+V2="$DIR/v2"
+if [ "$ALL" = 1 ]; then TASKS=$(cat "$V2/hard51_ids.txt"); else TASKS=$(grep -v '^#' "$LIST" | sed '/^$/d'); fi
+for t in $TASKS; do printf '/v2/tasks/%s/\n' "$t"; done >> "$DIR/.git/info/sparse-checkout"
+git -C "$DIR" read-tree -mu HEAD
+
+# --- 2. the checksum list itself -----------------------------------------------------------
+[ "$(sha "$V2/SHA256SUMS")" = "$(pin sums_sha256)" ] || die "v2/SHA256SUMS does not match sums_sha256"
+
+# --- 3. every fetched file against SHA256SUMS ---------------------------------------------------
+SEL="$(mktemp)"; trap 'rm -f "$SEL"' EXIT
+grep -E '  (README\.md|GATE\.md|hard51_ids\.txt|tooling/.*)$' "$V2/SHA256SUMS" > "$SEL"
+n_tasks=0
+for t in $TASKS; do
+  [ -d "$V2/tasks/$t" ] || die "task $t is not in v2/tasks at $COMMIT"
+  grep -F "  tasks/$t/" "$V2/SHA256SUMS" >> "$SEL" || die "task $t has no entries in SHA256SUMS"
+  # a file on disk that SHA256SUMS does not list is unchecked: refuse it
+  ( cd "$V2" && find "tasks/$t" -type f ) | while read -r f; do
+    cut -c67- "$SEL" | grep -qxF "$f" || die "$f is not listed in SHA256SUMS"
+  done
+  n_tasks=$((n_tasks + 1))
+done
+( cd "$V2" && shasum -a 256 --quiet -c "$SEL" ) || die "checksum mismatch (see above)"
+n_files=$(wc -l < "$SEL" | tr -d ' ')
+
+# --- 4. every listed task is in HARD-51 -------------------------------------------------------------
+for t in $TASKS; do grep -qxF "$t" "$V2/hard51_ids.txt" || die "$t is not in v2/hard51_ids.txt"; done
+
+# --- 5. Hugging Face HARD-51 split agrees with the repo -------------------------------------------------
+HF_FILE="$CACHE/hf-$(pin hf_revision)-hard.parquet"
+if [ ! -f "$HF_FILE" ]; then
+  curl -fsSL -o "$HF_FILE.part" \
+    "https://huggingface.co/datasets/$(pin hf_dataset)/resolve/$(pin hf_revision)/$(pin hf_hard_file)"
+  mv "$HF_FILE.part" "$HF_FILE"
+fi
+[ "$(sha "$HF_FILE")" = "$(pin hf_hard_sha256)" ] || die "Hugging Face file does not match hf_hard_sha256"
+HF_IDS="$(uv run --quiet --isolated --no-project --with 'pyarrow==22.0.0' python -I -c '
+import sys, pyarrow.parquet as pq
+print("\n".join(sorted(pq.read_table(sys.argv[1], columns=["instance_id"]).column("instance_id").to_pylist())))
+' "$HF_FILE")"
+# Python sorts by code point; LC_ALL=C makes sort agree (ids mix cases, e.g. instance_NodeBB__...)
+[ "$HF_IDS" = "$(LC_ALL=C sort "$V2/hard51_ids.txt")" ] || die "Hugging Face HARD-51 ids differ from v2/hard51_ids.txt"
+
+printf 'ok: %s tasks, %s files checked, HARD-51 on Hugging Face @%s matches the repo @%s\n' \
+  "$n_tasks" "$n_files" "$(pin hf_revision | cut -c1-7)" "${COMMIT:0:7}" >&2
+printf '%s\n' "$V2/tasks"

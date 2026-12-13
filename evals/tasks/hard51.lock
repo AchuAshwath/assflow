@@ -1,0 +1,10 @@
+# SWE-bench Pro V2 (v2.0.0) and its HARD-51 split, pinned. evals/tasks/fetch reads this file.
+# Columns: key  value
+scale_repo	https://github.com/scaleapi/SWE-bench_Pro-os
+scale_commit	66f92766bba642462d4bbe5479e83f91f9211862
+hf_dataset	ScaleAI/SWE-bench_Pro
+hf_revision	2d52cb3df914a3fcf80c7f66738b3a88ae37fc50
+hf_hard_file	data/hard/test-00000-of-00001.parquet
+hf_hard_sha256	abe9b2280ae470ae5742698979855e40ecc5c83c7aa6c679afb4ee964e951d3c
+# sha256 of v2/SHA256SUMS at scale_commit: the checksum list itself is pinned here
+sums_sha256	9d84f8507c89241d42d8b3ef911600a1ec75dbbb32687ce9b45b93318502c0bd
