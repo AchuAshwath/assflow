@@ -1,6 +1,6 @@
 ---
 name: prep
-description: Plans a specific thing that is going to be built - a bug fix, a feature, a refactor, or the changes an audit calls for - before any code is written: fixes the goal, gets up to speed (till), verifies the facts (soil-test), lays out the plan and has it attacked (plot), and presents it visually in plain words. Two modes - discuss (talk it through, wait for OK) and yolo (decide from code and sources, record assumptions). Ends with a plan file for cultivate; never builds. Use only when the user says "prep" ("prep this", "let's prep for", "/prep"), or when send-it or full-send calls it. Not for normal conversation, questions, explanations or discussion without the word prep.
+description: Use when the user says "prep" ("prep this", "let's prep for", "/prep"), or when send-it or full-send calls it. Not for normal conversation, questions, explanations or discussion without the word prep.
 ---
 
 # prep
@@ -64,15 +64,15 @@ Pick the row in `references/router.md`: UI bug · backend bug · feature · refa
 
 Each stage is its own skill call and leaves an artifact the next one needs. Plan deliverable: the artifacts live in `.prep/<date>-<slug>/` and each stage appends a receipt to plan.md (`../send-it/references/receipts.md`). Answer, verdict, draft: no folder; the artifacts go inline in your answer.
 
-Bed and field size: call each stage with the Skill tool; an `inline` receipt does not count. Seed size only: till and soil-test may run inline and plot is skipped (six-line plan), but each still writes its receipt.
+Bed and field size: call each stage with the Skill tool; an `inline` receipt does not count. Seed size only: till and soil-test may run inline and plot is skipped (six-line plan), but each still writes its receipt. Size changes how much a stage does, never whether it runs; a small change is still till, then soil-test.
 
-1. **Till.** Use the `till` skill. Leaves: `till-report.md` (synced, read, map, real example, claims).
-2. **Soil-test.** Use the `soil-test` skill on till's claims. Needs: `till-report.md`. Leaves: `facts.tsv`.
-3. **Plot.** Use the `plot` skill. Needs: `facts.tsv`. Leaves: `plan.md`, attacked.
+1. **Till.** Call the Skill tool with `till`. Leaves: `till-report.md` (synced, read, map, real example, claims).
+2. **Soil-test.** Call the Skill tool with `soil-test` on till's claims. Needs: `till-report.md`. Leaves: `facts.tsv`.
+3. **Plot.** Call the Skill tool with `plot`. Needs: `facts.tsv`. Leaves: `plan.md`, attacked.
 
 Helpers, when the router row names them (at most 3):
-- Bug: use the `diagnosing-bugs` skill first; `systematic-debugging` only after two failed fixes.
-- Feature, discuss mode: use the `grilling` skill, but ask **one decision per turn** (our rule wins over its rounds).
+- Bug: call the Skill tool with `diagnosing-bugs` first; with `systematic-debugging` only after two failed fixes.
+- Feature, discuss mode: call the Skill tool with `grilling`, but ask **one decision per turn** (our rule wins over its rounds).
 - Code walkthrough / rationale: read `<skills folder>/how/SKILL.md` or `why/SKILL.md` (pstack; model cannot call them).
 
 ## 4. Present and discuss
