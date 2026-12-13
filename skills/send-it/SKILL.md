@@ -1,6 +1,6 @@
 ---
 name: send-it
-description: Carries a short description of a fix or feature, unattended, all the way to a pull request that is ready for review - prep in yolo mode, build with cultivate, watch the PR and fix CI and review findings - and stops with the PR open and unmerged. Never merges. Use only when the user says "send it" ("send it: <task>", "/send-it"). Not for anything else, even if the user wants work done.
+description: Use when the user says "send it" ("send it: <task>", "/send-it"). Not for anything else, even if the user wants work done.
 ---
 
 # send-it
@@ -30,20 +30,24 @@ Reply with the new session's link or id and the brief, then stop.
 
 **First:** copy steps 1–4 into your todo tool. Each step appends its receipt to plan.md `## Receipts` (format: `references/receipts.md`).
 
-**Every step runs.** `prep` and `cultivate` are always Skill tool calls, however small the change looks. Size is prep's call, made inside prep: it changes how much each step does (seed: till and soil-test inline, no attack), never whether prep or cultivate runs. Doing a step's work yourself instead of calling its skill (`prep: done inline`, `review: self-review`) is a missing receipt.
+**Every step runs, in order.** `prep` and `cultivate` are always Skill tool calls, however small the change looks. Size is prep's call, made inside prep: it changes how much each step does (seed: till and soil-test inline, no attack), never whether prep or cultivate runs. Doing a step's work yourself instead of calling its skill (`prep: done inline`, `review: self-review`) is a missing receipt.
+
+**Gates.** A gate reads plan.md `## Receipts` with the command it gives. A receipt that is missing, or `inline` where the size does not allow it, sends you back: call that skill again and name the missing step. Go on only when the gate passes. Never write a receipt for a step that did not run.
 
 **Offline.** No git remote, PR or CI (a sandbox, a local clone): the steps that need them (cultivate's `pr`, watch, the gate's checks and bots) write a skip receipt with the reason `offline`, and the work is committed on a branch. Every other step still runs; a missing remote is never a reason to skip prep or cultivate.
 
-1. **Plan.** Use the `prep` skill, mode yolo, `Run: send-it`. Skip it if you were given an approved plan path.
+1. **Plan.** Call the Skill tool with `prep`, mode yolo, `Run: send-it`, and the task in the user's words. Skip it if you were given an approved plan path.
    Leaves: plan.md with status `auto` or approved.
-2. **Build.** Use the `cultivate` skill, unattended. Needs: plan.md.
+   **Gate 1** (before step 2): `grep -E '^- (till|soil-test|plot|attack) · ' <plan>` shows `till` and `soil-test`, and above seed `plot` and `attack`, each naming the skill it called.
+2. **Build.** Call the Skill tool with `cultivate`, unattended. Needs: plan.md.
    Leaves: an open PR and receipts for every build step.
-3. **Watch.** Use the `babysit-pr` skill. Each CI failure or real finding: reproduce it, then re-run cultivate steps 1 (a new slice), 3 (prove) and 4.1 (`code-review`) on the new commits only, and push. Receipt `fix <n>`. Harness tools: `references/harness-t3.md` or `references/harness-claude-code.md`.
+   **Gate 2** (before step 3): `grep -E '^- (entry|stack|slice [0-9]+|wrong versions|prove|code-review|scope|pr) · ' <plan>` shows each of them (`pr` may be a skip with reason `offline`).
+3. **Watch.** Call the Skill tool with `babysit-pr`. Each CI failure or real finding: reproduce it, then re-run cultivate steps 1 (a new slice), 3 (prove) and 4.1 (`code-review`) on the new commits only, and push. Receipt `fix <n>`. Harness tools: `references/harness-t3.md` or `references/harness-claude-code.md`.
    - The same check or finding fails after 2 fix rounds: stop fixing that one, finish the others, then end the run **Blocked** with what each round tried.
    - Watch from a small context (see Context below).
    Leaves: receipt `watch`.
 4. **Gate.** Ready only when all are true on the latest head:
-   - plan.md has a fresh receipt for every step its Size requires (a skip receipt has a reason): from prep `till`, `soil-test`, and above seed `plot` and `attack`; from cultivate `entry`, `slice <n>`, `wrong versions`, `prove`, `code-review`, `scope`, `pr`. One missing → run that step now; never report Ready without it;
+   - gates 1 and 2 pass again on the latest head, and no prove or review receipt is stale;
    - required checks are green (or cannot run: say **inconclusive** and why);
    - review bots are done; each finding is fixed or answered with a written reason;
    - the branch is up to date with its base and mergeable.
