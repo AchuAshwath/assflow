@@ -39,10 +39,7 @@ Reply with the new session's link or id and the brief, then stop.
 | "It is a small change" | Size is prep's call, made inside prep. Call prep. |
 | "I can plan it inline" / "I can review it myself" | Inline work is a missing receipt. Call the skill. |
 | "I know this tool" (ruff, uv, pytest) | Memory is a guess. Read its `--help` and the repo's settings. |
-| "There is no remote, so the workflow does not fit" | Only `pr` and watch skip, with reason `offline`. |
 | "The skill would say what I already know" | Knowing the topic is not calling the skill. Call it. |
-
-**Offline.** No git remote, PR or CI (a sandbox, a local clone): the steps that need them (cultivate's `pr`, watch, the gate's checks and bots) write a skip receipt with the reason `offline`, and the work is committed on a branch. Every other step still runs; a missing remote is never a reason to skip prep or cultivate.
 
 1. **Plan.** Call the Skill tool with `prep`, mode yolo, `Run: send-it`, and the task in the user's words. Skip it if you were given an approved plan path.
    Leaves: plan.md with status `auto` or approved.
