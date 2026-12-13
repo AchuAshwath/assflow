@@ -79,7 +79,7 @@ Helpers, when the router row names them (at most 3):
 
 - **Seed size:** problem, fix and the one test in one turn, then wait for go.
 - **discuss mode:** one thing per turn. Turn 1: the problem on one real record (today → should be). Turn 2: the recommendation with options side by side, rendered. Then decisions one at a time, worded so "yes" takes the recommendation. Rules: `references/present.md`.
-- **yolo mode / report:** everything in one message, still visual first.
+- **yolo mode / report:** everything in one message, still visual first. Under `Run: send-it` or `Run: full-send` nobody reads it: write it into plan.md, not a reply.
 - Every presentation ends with **Not verified: …** (or "none").
 - Side questions, changes, "reset": `references/discuss.md`. End a side answer with `Back to: <goal>. Next: <open item>`.
 
@@ -90,7 +90,9 @@ Helpers, when the router row names them (at most 3):
   - A word that only approves ("approve", "looks good") → give the next step: "say go to build".
   - A word that asks to build ("go", "do the recommended", "lets do B", "build it") → prep is done; the build request is `cultivate`'s to take.
   - With the approval, say once that the plan file holds all the build needs, so the build can start in a fresh context: `/clear` in a terminal (or a new thread), then `cultivate <absolute plan path>`.
-- **Plan, yolo mode:** status `auto`. Return the absolute plan path to the caller (`send-it`) or tell the human the next step.
+- **Plan, yolo mode:** status `auto`.
+  - Under `Run: send-it` or `Run: full-send`: prep runs inside the same session as its caller, so a reply ends the whole run. Do not reply. Write the `prep` receipt, then at once call the Skill tool with `cultivate`, unattended, with the absolute plan path.
+  - Otherwise: tell the human the absolute plan path and the next step.
 - **Field size, after the go:** offer to start the slices marked "needs input: no" in their own threads, each briefed with `../cultivate/references/brief.md`.
 
 Plan file format and location: `references/plan-file.md`.
@@ -99,7 +101,7 @@ Plan file format and location: `references/plan-file.md`.
 
 | State | Report |
 |---|---|
-| **Prepped** | the deliverable, or the absolute plan path + status |
+| **Prepped** | the deliverable, or the absolute plan path + status (under `Run: send-it` / `full-send`: no report; the next action is the `cultivate` Skill call) |
 | **Waiting** | the one question or decision, with your recommendation |
 | **Blocked** | what is missing (access, a source, someone's answer), what you tried |
 
