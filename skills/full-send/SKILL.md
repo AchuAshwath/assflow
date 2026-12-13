@@ -1,6 +1,6 @@
 ---
 name: full-send
-description: Typed by the user only. Does everything send-it does, then merges the PR once the gate passes - but only in a repo where merging is the user's to do.
+description: Use when the user types "/full-send" or says "full send".
 disable-model-invocation: true
 ---
 
