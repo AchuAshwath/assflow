@@ -4,7 +4,7 @@ artifacts = []
 [task]
 name = "assflow/mini-api"
 version = "1.0.0"
-description = "Invocation probe: a small FastAPI change that should run the whole assflow chain."
+description = "Invocation probe: a one-endpoint FastAPI change that should still run the whole assflow chain."
 authors = []
 keywords = []
 
