@@ -62,7 +62,9 @@ Unset `ANTHROPIC_API_KEY` in the shell that runs the eval, or the run would bill
 ## 4. Task set
 
 `evals/run` takes a folder of Harbor tasks. For SWE-bench Pro HARD-51, fetch and check the
-pinned copy (`evals/tasks/fetch`), then pass `<checkout>/v2/tasks`. Scale's re-grader
+pinned copy with `evals/tasks/fetch` (added by the task-pin PR, #29), then pass the folder it
+prints. Until that is merged, clone `https://github.com/scaleapi/SWE-bench_Pro-os` at commit
+`66f92766bba642462d4bbe5479e83f91f9211862` and pass `<checkout>/v2/tasks`. Scale's re-grader
 (`v2/tooling/patch_replay.py`) is found next to it, or set `SCALE_TOOLING`.
 
 ## 5. Check before any paid run
