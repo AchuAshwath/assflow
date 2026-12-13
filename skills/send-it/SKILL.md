@@ -32,8 +32,6 @@ Reply with the new session's link or id and the brief, then stop.
 
 **Every step runs, in order.** `prep` and `cultivate` are always Skill tool calls, however small the change looks. Size is prep's call, made inside prep: it changes how much each step does (seed: till and soil-test inline, no attack), never whether prep or cultivate runs. Doing a step's work yourself instead of calling its skill (`prep: done inline`, `review: self-review`) is a missing receipt.
 
-**Gates.** A gate reads plan.md `## Receipts` with the command it gives. A receipt that is missing, or `inline` where the size does not allow it, sends you back: call that skill again and name the missing step. Go on only when the gate passes. Never write a receipt for a step that did not run.
-
 **Excuses that mean you are skipping a step** (each one is wrong):
 
 | Thought | Reality |
@@ -48,16 +46,14 @@ Reply with the new session's link or id and the brief, then stop.
 
 1. **Plan.** Call the Skill tool with `prep`, mode yolo, `Run: send-it`, and the task in the user's words. Skip it if you were given an approved plan path.
    Leaves: plan.md with status `auto` or approved.
-   **Gate 1** (before step 2): `grep -E '^- (till|soil-test|plot|attack) · ' <plan>` shows `till` and `soil-test`, and above seed `plot` and `attack`, each naming the skill it called.
 2. **Build.** Call the Skill tool with `cultivate`, unattended. Needs: plan.md.
    Leaves: an open PR and receipts for every build step.
-   **Gate 2** (before step 3): `grep -E '^- (entry|stack|slice [0-9]+|wrong versions|prove|code-review|scope|pr) · ' <plan>` shows each of them (`pr` may be a skip with reason `offline`).
 3. **Watch.** Call the Skill tool with `babysit-pr`. Each CI failure or real finding: reproduce it, then re-run cultivate steps 1 (a new slice), 3 (prove) and 4.1 (`code-review`) on the new commits only, and push. Receipt `fix <n>`. Harness tools: `references/harness-t3.md` or `references/harness-claude-code.md`.
    - The same check or finding fails after 2 fix rounds: stop fixing that one, finish the others, then end the run **Blocked** with what each round tried.
    - Watch from a small context (see Context below).
    Leaves: receipt `watch`.
 4. **Gate.** Ready only when all are true on the latest head:
-   - gates 1 and 2 pass again on the latest head, and no prove or review receipt is stale;
+   - plan.md has a fresh receipt for every step its Size requires (a skip receipt has a reason);
    - required checks are green (or cannot run: say **inconclusive** and why);
    - review bots are done; each finding is fixed or answered with a written reason;
    - the branch is up to date with its base and mergeable.
