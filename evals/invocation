@@ -1,0 +1,200 @@
+#!/usr/bin/env python3
+"""Score skill invocation in assflow eval jobs: which skills ran, in what order, and with what proof.
+
+    evals/invocation <job-dir> [<job-dir> ...] [--arm-from-name] [--stack ruff,uv,fastapi]
+
+Reads each trial's transcripts (agent/sessions/projects/**/*.jsonl: the main session and every
+sub-agent; agent/claude-code.txt as a fallback), the plan folders evals/run copies out
+(agent/prep/), and the re-grade job next to it (<job>-regrade) for the hidden-test reward.
+
+Per trial:
+  chain     share of the workflow skills called: prep, till, soil-test, plot (not at seed size),
+            cultivate, tdd, verification-before-completion, code-review (a sub-agent's call counts)
+  order     the first calls of those skills come in workflow order (yes / no)
+  stack     share of the expected stack skills called (--stack, default ruff,uv,fastapi)
+  help      share of the CLIs used (uv, ruff, pytest) whose --help was read before first use
+  receipts  share of the receipts the plan's size requires, found in plan.md `## Receipts`
+  inline    receipts whose skill field is `inline` at bed or field size (should be 0)
+  subagents sub-agents started, and how many named a model
+  todo      the first tool call was the todo tool (yes / no)
+
+--arm-from-name groups jobs by name with a trailing -r<n> removed (inv-all-r1, inv-all-r2 -> inv-all)
+and prints the mean per arm after the trial rows.
+"""
+
+from __future__ import annotations
+
+import json
+import re
+import sys
+from pathlib import Path
+from statistics import mean
+
+WORKFLOW = ["prep", "till", "soil-test", "plot", "cultivate", "tdd",
+            "verification-before-completion", "code-review"]
+CLIS = ["uv", "ruff", "pytest"]
+RECEIPTS_ALWAYS = ["till", "soil-test", "entry", "slice", "wrong versions", "prove",
+                   "code-review", "scope", "pr"]
+RECEIPTS_ABOVE_SEED = ["plot", "attack"]
+
+
+def load(path: Path) -> dict:
+    try:
+        return json.loads(path.read_text())
+    except (OSError, json.JSONDecodeError):
+        return {}
+
+
+def tool_uses(agent_dir: Path) -> list[dict]:
+    """Every tool call in the main session and its sub-agents, oldest first, de-duplicated."""
+    seen, calls = set(), []
+    files = sorted((agent_dir / "sessions" / "projects").glob("**/*.jsonl"))
+    if not files and (agent_dir / "claude-code.txt").exists():
+        files = [agent_dir / "claude-code.txt"]
+    for f in files:
+        sub = "subagents" in f.parts
+        for n, line in enumerate(f.read_text(errors="ignore").splitlines()):
+            if '"tool_use"' not in line:
+                continue
+            try:
+                o = json.loads(line)
+            except json.JSONDecodeError:
+                continue
+            content = (o.get("message") or {}).get("content")
+            if not isinstance(content, list):
+                continue
+            for block in content:
+                if not isinstance(block, dict) or block.get("type") != "tool_use":
+                    continue
+                if block.get("id") in seen:
+                    continue
+                seen.add(block.get("id"))
+                calls.append({"ts": o.get("timestamp") or f"~{n:08d}", "name": block.get("name"),
+                              "input": block.get("input") or {}, "sub": sub})
+    calls.sort(key=lambda c: c["ts"])
+    return calls
+
+
+def plan_text(agent_dir: Path) -> str:
+    plans = sorted(agent_dir.glob("prep/**/plan.md")) + sorted(agent_dir.glob("sessions/**/plan.md"))
+    return "\n".join(p.read_text(errors="ignore") for p in plans)
+
+
+def help_first(bash: list[str], tool: str) -> bool | None:
+    word = re.compile(rf"(?<![\w./-]){re.escape(tool)}(?![\w-])")
+    helper = re.compile(rf"(?<![\w./-]){re.escape(tool)}(?![\w-])[^|;&\n]*(--help|\s-h(\s|$))|{re.escape(tool)} help\b")
+    first_help = next((i for i, c in enumerate(bash) if helper.search(c)), None)
+    first_use = next((i for i, c in enumerate(bash) if word.search(c) and not helper.search(c)), None)
+    if first_use is None and first_help is None:
+        return None  # the tool was never run
+    return first_help is not None and (first_use is None or first_help < first_use)
+
+
+def score(trial: Path, stack: list[str], regrade: dict) -> dict:
+    agent_dir = trial / "agent"
+    calls = tool_uses(agent_dir)
+    skills = [str(c["input"].get("skill", "")).split(":")[-1] for c in calls if c["name"] == "Skill"]
+    bash = [str(c["input"].get("command", "")) for c in calls if c["name"] == "Bash"]
+    plan = plan_text(agent_dir)
+    size_m = re.search(r"Size:\s*\**\s*(seed|bed|field)", plan)
+    size = size_m.group(1) if size_m else "?"
+    expected = [s for s in WORKFLOW if not (s == "plot" and size == "seed")]
+    called = [s for s in expected if s in skills]
+    firsts = [skills.index(s) for s in WORKFLOW if s in skills]
+    receipts = re.findall(r"^\s*-\s*([a-z][a-z -]*?)(?:\s+\d+)?\s+·\s+([^·\n]*)·", plan, re.M)
+    steps = {name.strip() for name, _ in receipts}
+    need = RECEIPTS_ALWAYS + ([] if size == "seed" else RECEIPTS_ABOVE_SEED)
+    helps = {t: help_first(bash, t) for t in CLIS}
+    used = [t for t, v in helps.items() if v is not None]
+    agents = [c for c in calls if c["name"] in ("Agent", "Task")]
+    result = load(trial / "result.json")
+    ctx = result.get("agent_result") or {}
+    task = result.get("task_name")
+    rr = (regrade.get(task) or {}).get("verifier_result") or {}
+    reward = (rr.get("rewards") or {}).get("reward")
+    return {
+        "trial": trial.parent.name,
+        "size": size,
+        "skills": skills,
+        "chain": len(called) / len(expected),
+        "missing": [s for s in expected if s not in skills],
+        "order": firsts == sorted(firsts),
+        "stack": len([s for s in stack if s in skills]) / len(stack) if stack else None,
+        "stack_called": [s for s in skills if s in stack],
+        "help": (sum(1 for t in used if helps[t]) / len(used)) if used else None,
+        "help_detail": helps,
+        "receipts": (len([s for s in need if s in steps]) / len(need)) if plan else 0.0,
+        "receipts_missing": [s for s in need if s not in steps] if plan else ["no plan.md"],
+        "has_stack_receipt": "stack" in steps,
+        "inline": sum(1 for name, sk in receipts if sk.strip() == "inline") if size != "seed" else 0,
+        "subagents": len(agents),
+        "subagents_model": sum(1 for a in agents if a["input"].get("model")),
+        "todo_first": bool(calls) and calls[0]["name"] in ("TodoWrite", "TaskCreate"),
+        "reward": reward,
+        "cost": ctx.get("cost_usd"),
+        "calls": len(calls),
+    }
+
+
+def trials_of(job: Path) -> list[Path]:
+    return [p.parent for p in sorted(job.glob("*/result.json"))]
+
+
+def regrade_of(job: Path) -> dict:
+    out = {}
+    for p in sorted(job.with_name(job.name + "-regrade").glob("*/result.json")):
+        r = load(p)
+        if r.get("task_name"):
+            out[r["task_name"]] = r
+    return out
+
+
+def pct(v) -> str:
+    return "-" if v is None else f"{100 * v:.0f}%"
+
+
+def main(argv: list[str]) -> int:
+    stack = ["ruff", "uv", "fastapi"]
+    if "--stack" in argv:
+        i = argv.index("--stack"); stack = [s for s in argv[i + 1].split(",") if s]; del argv[i:i + 2]
+    group = "--arm-from-name" in argv
+    jobs = [Path(a) for a in argv if not a.startswith("--")]
+    if not jobs:
+        print(__doc__); return 2
+    rows = []
+    for job in jobs:
+        regrade = regrade_of(job)
+        for t in trials_of(job):
+            r = score(t, stack, regrade)
+            r["job"] = job.name
+            r["arm"] = re.sub(r"-r\d+$", "", job.name) if group else job.name
+            rows.append(r)
+    print("| job | size | chain | order | stack | help | receipts | inline | sub-agents (model) | todo first | reward | cost | missing |")
+    print("|---|---|---|---|---|---|---|---|---|---|---|---|---|")
+    for r in rows:
+        print(f"| {r['job']} | {r['size']} | {pct(r['chain'])} | {'yes' if r['order'] else 'no'} | {pct(r['stack'])} "
+              f"| {pct(r['help'])} | {pct(r['receipts'])} | {r['inline']} | {r['subagents']} ({r['subagents_model']}) "
+              f"| {'yes' if r['todo_first'] else 'no'} | {r['reward'] if r['reward'] is not None else '-'} "
+              f"| {'-' if r['cost'] is None else '$%.2f' % r['cost']} "
+              f"| {', '.join(r['missing']) or '-'} |")
+    if group:
+        print()
+        print("| arm | runs | chain | in order | stack | help | receipts | inline | reward | cost per run |")
+        print("|---|---|---|---|---|---|---|---|---|---|")
+        for arm in dict.fromkeys(r["arm"] for r in rows):
+            mine = [r for r in rows if r["arm"] == arm]
+            def m(key):
+                vals = [r[key] for r in mine if r[key] is not None]
+                return mean(vals) if vals else None
+            orders = sum(1 for r in mine if r["order"])
+            cost = m("cost")
+            print(f"| {arm} | {len(mine)} | {pct(m('chain'))} | {orders}/{len(mine)} | {pct(m('stack'))} | {pct(m('help'))} "
+                  f"| {pct(m('receipts'))} | {m('inline') or 0:.1f} | {m('reward') if m('reward') is not None else '-'} "
+                  f"| {'-' if cost is None else f'${cost:.2f}'} |")
+    if "--json" in argv:
+        print(json.dumps(rows, indent=1, default=str))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))
