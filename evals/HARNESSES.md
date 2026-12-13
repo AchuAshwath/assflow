@@ -104,8 +104,8 @@ For Antigravity, install copies, not links: `cp -RL` the synced skills into
 | | Cursor CLI | Antigravity CLI |
 |---|---|---|
 | Agent | `locked_cursor:LockedCursorCli` | `locked_antigravity:LockedAntigravityCli` |
-| Model | `--model cursor/grok-4.6` → `cursor-agent --model grok-4.6` | `--model antigravity/gemini-4-hydrogen` → `agy --model gemini-4-hydrogen --effort high` |
-| Hosts the agent may reach | `CURSOR_HOSTS` in `pins.env` (`*.cursor.sh`) | `ANTIGRAVITY_HOSTS` (`generativelanguage.googleapis.com`) |
+| Model | `--model cursor/grok-4.7-medium` → `cursor-agent --model grok-4.7-medium` | `--model antigravity/gemini-4-hydrogen` → `agy --model gemini-4-hydrogen --effort high` |
+| Hosts the agent may reach | `CURSOR_HOSTS` in `pins.env` (`*.cursor.sh`) | `ANTIGRAVITY_HOSTS` (`*.googleapis.com`) |
 | assflow | skills with `--skill` | skills with `--skill` (real files, not links) |
 | pstack | the Cursor build: `pstack/skills` with `--skill`; `pstack/agents` and `setups/pstack/cursor-home/rules/pstack-models.mdc` (every role `inherit-parent`) into `~/.cursor` | `pstack/skills` only: pstack has no Antigravity build |
 | pstack prompt | `setups/pstack/prompt.cursor.j2`: `/poteto-mode <task>` | `setups/pstack/prompt.antigravity.j2`: `Use the poteto-mode skill for this task: <task>` |

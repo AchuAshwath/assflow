@@ -34,7 +34,14 @@ ROOT="$(cd "$EVALS/.." && pwd)"
 # shellcheck source=pins.env
 . "$EVALS/pins.env"
 # Secrets (CLAUDE_CODE_OAUTH_TOKEN, CURSOR_API_KEY, GEMINI_API_KEY) live in evals/.env, which git ignores.
-if [ -f "$EVALS/.env" ]; then set -a; . "$EVALS/.env"; set +a; fi
+# Keys the shell already exports win over evals/.env.
+if [ -f "$EVALS/.env" ]; then
+  while IFS= read -r line || [ -n "$line" ]; do
+    k="${line%%=*}"; [ "$k" != "$line" ] || continue
+    case "$k" in ''|*[!A-Za-z0-9_]*) continue ;; esac
+    [ -n "${!k:-}" ] || export "$k=${line#*=}"
+  done < "$EVALS/.env"
+fi
 CACHE="${ASSFLOW_EVALS_CACHE:-$EVALS/.cache}"
 JOBS="${ASSFLOW_EVALS_JOBS:-$EVALS/jobs}"
 
@@ -69,7 +76,8 @@ case "$MODEL" in
   *) die "model must start with anthropic/, cursor/ or antigravity/: $MODEL" ;;
 esac
 HARNESS_ARGS=()
-for h in $HOSTS; do HARNESS_ARGS+=(--allow-agent-host "$h"); done
+read -r -a HOST_LIST <<< "$HOSTS" # no pathname expansion of *.cursor.sh
+for h in "${HOST_LIST[@]}"; do HARNESS_ARGS+=(--allow-agent-host "$h"); done
 case "$HARNESS" in
   claude) HARNESS_ARGS+=(--ak "version=$CLAUDE_CODE_VERSION" --ak "reasoning_effort=$EFFORT" --ak disallowed_tools=WebFetch,WebSearch) ;;
   cursor) [ -z "$CURSOR_EFFORT" ] || HARNESS_ARGS+=(--ak "reasoning_effort=$CURSOR_EFFORT") ;;

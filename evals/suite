@@ -13,7 +13,7 @@
 # Each machine runs the lines it has a key for in evals/.env (CLAUDE_CODE_OAUTH_TOKEN,
 # CURSOR_API_KEY, GEMINI_API_KEY) and skips the rest.
 #
-# Writes evals/results/<UTC date>-<name>.md: the pins, the stack-by-stack table
+# Writes evals/results/<UTC start>-<name>[-<set>][-<harness>]-<assflow commit>.md: the pins, the stack-by-stack table
 # (evals/table) and which skills ran (evals/invocation). Raw traces stay in evals/jobs/.
 set -euo pipefail
 
@@ -35,7 +35,14 @@ while [ $# -gt 0 ]; do
 done
 
 STAMP="$(date -u +%Y%m%d-%H%M)"
-if [ -f "$EVALS/.env" ]; then set -a; . "$EVALS/.env"; set +a; fi
+# Keys the shell already exports win over evals/.env.
+if [ -f "$EVALS/.env" ]; then
+  while IFS= read -r line || [ -n "$line" ]; do
+    k="${line%%=*}"; [ "$k" != "$line" ] || continue
+    case "$k" in ''|*[!A-Za-z0-9_]*) continue ;; esac
+    [ -n "${!k:-}" ] || export "$k=${line#*=}"
+  done < "$EVALS/.env"
+fi
 HARD="$("$EVALS/tasks/fetch" | tail -1)"
 export SCALE_TOOLING="$HARD/../tooling"
 JOBS="${ASSFLOW_EVALS_JOBS:-$EVALS/jobs}"
@@ -44,7 +51,7 @@ SHA="$(git -C "$ROOT" rev-parse --short "$REF^{commit}")"
 # group key: set<TAB>model -> task list
 GROUPS_FILE="$(mktemp)"; trap 'rm -f "$GROUPS_FILE"' EXIT
 grep -v '^#' "$FILE" | awk -F'\t' 'NF>=3 {print $1 "\t" $3 "\t" $2}' | sort > "$GROUPS_FILE"
-ALL_JOBS=(); ASSFLOW_JOBS=(); SKIPPED=()
+ALL_JOBS=(); ASSFLOW_JOBS=(); SKIPPED=(); FAILED=()
 for key in $(cut -f1,2 "$GROUPS_FILE" | sort -u | tr '\t' '|'); do
   set_="${key%%|*}"; model="${key#*|}"
   [ -z "$ONLY_SET" ] || [ "$set_" = "$ONLY_SET" ] || continue
@@ -61,7 +68,7 @@ for key in $(cut -f1,2 "$GROUPS_FILE" | sort -u | tr '\t' '|'); do
   tasks=(); while IFS=$'\t' read -r s m t; do [ "$s|$m" = "$key" ] && tasks+=("$t"); done < "$GROUPS_FILE"
   args=(); for t in "${tasks[@]}"; do args+=(-i "$t"); done
   short="${model#*/}"; short="${short#claude-}"
-  pids=()
+  pids=(); pjobs=()
   for stack in none assflow pstack; do
     job="$NAME-$STAMP-$set_-$short-$stack"; ALL_JOBS+=("$JOBS/$job")
     # evals/invocation reads Claude Code transcripts only
@@ -69,20 +76,25 @@ for key in $(cut -f1,2 "$GROUPS_FILE" | sort -u | tr '\t' '|'); do
     cmd=(env CONCURRENCY="${#tasks[@]}" "$EVALS/run" "$stack" "$dir" "${args[@]}" --model "$model" --assflow "$REF" --job "$job")
     if [ "$DRY" = 1 ]; then printf '%q ' "${cmd[@]}"; printf '\n'; continue; fi
     printf 'start %s (%s tasks)\n' "$job" "${#tasks[@]}" >&2
-    mkdir -p "$JOBS"; "${cmd[@]}" > "$JOBS/$job.log" 2>&1 & pids+=($!)
+    mkdir -p "$JOBS"; "${cmd[@]}" > "$JOBS/$job.log" 2>&1 & pids+=($!); pjobs+=("$job")
   done
-  for p in ${pids[@]+"${pids[@]}"}; do wait "$p" || printf 'evals/suite: a job in %s failed, see its .log\n' "$key" >&2; done
+  i=0
+  for p in ${pids[@]+"${pids[@]}"}; do
+    wait "$p" || { FAILED+=("${pjobs[$i]}"); printf 'evals/suite: %s failed, see its .log\n' "${pjobs[$i]}" >&2; }
+    i=$((i + 1))
+  done
 done
 for s in ${SKIPPED[@]+"${SKIPPED[@]}"}; do printf 'skipped %s\n' "$s" >&2; done
 [ "$DRY" = 1 ] && exit 0
 
 TAG="${ONLY_SET:+-$ONLY_SET}${ONLY_HARNESS:+-$(printf %s "$ONLY_HARNESS" | tr , -)}"
-OUT="$EVALS/results/$(date -u +%Y-%m-%d)-$NAME$TAG.md"; mkdir -p "$EVALS/results"
+OUT="$EVALS/results/$STAMP-$NAME$TAG-$SHA.md" # start time and assflow commit: a rerun never overwrites; mkdir -p "$EVALS/results"
 {
   printf '# Suite %s, %s UTC\n\n' "$NAME" "$STAMP"
-  printf 'assflow `%s` · pins: `%s` · suite file: `evals/suites/%s.tsv`\n\n' "$SHA" "$(grep -E '^(CLAUDE_CODE_VERSION|EFFORT|PSTACK_SHA)=' "$EVALS/pins.env" | tr '\n' ' ')" "$NAME"
+  printf 'assflow `%s` · pins: `%s` · suite file: `evals/suites/%s.tsv`\n\n' "$SHA" "$(grep -E '^(CLAUDE_CODE_VERSION|EFFORT|CURSOR_EFFORT|ANTIGRAVITY_EFFORT|PSTACK_SHA)=' "$EVALS/pins.env" | tr '\n' ' ')" "$NAME"
   printf '## Result per stack\n\n'; "$EVALS/table" "${ALL_JOBS[@]}" || true
   printf '\n## Skills the assflow stack called (Claude Code runs)\n\n'; [ ${#ASSFLOW_JOBS[@]} -eq 0 ] || "$EVALS/invocation" "${ASSFLOW_JOBS[@]}" || true
+  [ ${#FAILED[@]} -eq 0 ] || { printf '\n**Failed jobs (rows missing above; see evals/jobs/<job>.log):**'; printf ' %s;' "${FAILED[@]}"; printf '\n'; }
   [ ${#SKIPPED[@]} -eq 0 ] || { printf '\nNot run on this machine:'; printf ' %s;' "${SKIPPED[@]}"; printf '\n'; }
   printf '\nTraces: `evals/jobs/%s-%s-*`\n' "$NAME" "$STAMP"
 } > "$OUT"

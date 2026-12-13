@@ -97,7 +97,7 @@ runs in that harness ([HARNESSES.md](HARNESSES.md)). Each machine runs the lines
 
 Lines that share a set and a model run together, the three setups at once (`CONCURRENCY` = the
 number of tasks). Disk: each HARD-51 image is 3–5 GB, so the lite suite needs about 9 GB of
-images; the local tasks need under 1 GB. Results go to `evals/results/<date>-<suite>.md`.
+images; the local tasks need under 1 GB. Results go to `evals/results/<UTC start>-<suite>-<assflow commit>.md`.
 
 ## The table
 
