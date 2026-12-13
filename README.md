@@ -50,10 +50,10 @@ Rules that came from evidence (see `CHANGELOG.md`):
 | till | prep, human | none |
 | soil-test | prep, plot, human | none |
 | plot | prep, human | soil-test, api-and-interface-design, deprecation-and-migration, threat-model |
-| cultivate | send-it, human | prep, using-git-worktrees, tdd, property-based-testing, verification-before-completion, code-review, interface-review, pr, receiving-code-review, correct |
+| cultivate | send-it, human | prep, using-git-worktrees, stack skills (skill map), tdd, property-based-testing, verification-before-completion, code-review, interface-review, pr, receiving-code-review, correct |
 | pr | cultivate, human | leaving-pr-comments |
 
-Which vendor skill serves which step, and the stack shelf `plot` picks from:
+Which vendor skill serves which step, and the stack shelf with the signal that makes cultivate call each one:
 `skills/cultivate/references/skill-map.md`. Where each comes from: `vendor.lock`.
 
 ## Repo
