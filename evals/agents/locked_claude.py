@@ -43,6 +43,12 @@ _CAPTURE = (
     "git add -A 2>/dev/null; git diff --cached --binary \"$base\" > /logs/agent/model.patch 2>/dev/null; "
     "git reset -q 2>/dev/null; wc -c < /logs/agent/model.patch; true"
 )
+# Plan folders (assflow's .prep/) are git-excluded, so the patch misses them: copy them out
+# for evals/invocation to read the receipts.
+_COPY_PLANS = (
+    f"{_REPO} && mkdir -p /logs/agent/prep && "
+    "for d in \"$repo/.prep\" /root/.prep /tmp/.prep; do [ -d \"$d\" ] && cp -r \"$d/.\" /logs/agent/prep/; done; true"
+)
 
 
 class LockedClaudeCodeOptions(ClaudeCodeOptions):
@@ -115,6 +121,7 @@ class LockedClaudeCode(ClaudeCode):
                 result = await environment.exec(
                     command=_CAPTURE, user="root", timeout_sec=300
                 )
+                await environment.exec(command=_COPY_PLANS, user="root", timeout_sec=120)
                 self.logger.info(
                     f"model.patch bytes: {(result.stdout or '').strip()}"
                 )

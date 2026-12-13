@@ -14,6 +14,11 @@
 #   --regrade-only  skip the agent job; re-grade an existing --job
 #   --dry           print the harbor commands, run nothing
 #
+# Env: CONCURRENCY (trials at once, default 1; repeat a task with separate --job runs, since
+#      the re-grade and evals/table keep one trial per task name),
+#      ASSFLOW_CLAUDE_HOME (folder copied into the session's config dir in the assflow setup,
+#      e.g. setups/assflow-agents-md/claude-home for an always-loaded CLAUDE.md).
+#
 # Needs: Docker running, uv, CLAUDE_CODE_OAUTH_TOKEN in the environment (from
 # `claude setup-token`), and Scale's tooling folder (default <tasks-dir>/../tooling,
 # or set SCALE_TOOLING). See evals/SETUP.md.
@@ -67,6 +72,7 @@ build_assflow() { # assflow skills + the vendor skills vendor.lock links, as rea
   fi
   printf 'assflow %s: %s skills\n' "${sha:0:7}" "$(ls "$out" | wc -l | tr -d ' ')" >&2
   SETUP_ARGS+=(--skill "$out")
+  [ -z "${ASSFLOW_CLAUDE_HOME:-}" ] || SETUP_ARGS+=(--ak "claude_home=$(cd "$ASSFLOW_CLAUDE_HOME" && pwd)")
 }
 build_pstack() { # the plugin at the pinned commit, loaded with --plugin-dir
   local dir="$CACHE/cursor-plugins-$PSTACK_SHA"
@@ -107,7 +113,7 @@ if [ "$REGRADE_ONLY" = 0 ]; then
   [ -z "${ANTHROPIC_API_KEY:-}" ] || die "ANTHROPIC_API_KEY is set; unset it so the run uses the subscription token"
   case "$SETUP" in assflow) build_assflow ;; pstack) build_pstack ;; esac
   run env PYTHONPATH="$EVALS/agents" bash -c 'cd "$0" && HARBOR_TELEMETRY=off uv run --project "$1" --frozen harbor "${@:2}"' "$ROOT" "$EVALS" run \
-    "${TASK_ARGS[@]}" -e docker -n 1 -k 1 --max-retries 0 \
+    "${TASK_ARGS[@]}" -e docker -n "${CONCURRENCY:-1}" -k 1 --max-retries 0 \
     --agent-setup-timeout-multiplier "${SETUP_TIMEOUT_X:-5}" \
     -a locked_claude:LockedClaudeCode -m "$MODEL" \
     --ak "version=$CLAUDE_CODE_VERSION" --ak "reasoning_effort=$EFFORT" \
@@ -122,7 +128,7 @@ fi
 # --- verifier in a fresh sandbox (Scale's patch_replay) ---------------------------
 [ "$DRY" = 1 ] || [ -d "$JOBS/$JOB" ] || die "no job at $JOBS/$JOB"
 run env PYTHONPATH="$TOOLING" bash -c 'cd "$0" && HARBOR_TELEMETRY=off uv run --project "$1" --frozen harbor "${@:2}"' "$ROOT" "$EVALS" run \
-  "${TASK_ARGS[@]}" -e docker -n 1 --max-retries 0 \
+  "${TASK_ARGS[@]}" -e docker -n "${CONCURRENCY:-1}" --max-retries 0 \
   -a patch_replay:PatchReplayAgent -m replay --ak "source_job=$JOBS/$JOB" \
   --job-name "$JOB-regrade" -o "$JOBS" -y
 
