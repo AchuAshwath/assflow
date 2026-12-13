@@ -10,6 +10,9 @@
 #   -i <task>       run only this task (repeatable); default: every task in tasks-dir
 #   --tasks <file>  run the task names listed in this file, one per line
 #   --assflow <ref> assflow commit for the assflow setup (default: origin/main)
+#   --model <id>    run on this Claude model (e.g. anthropic/claude-haiku-5-5) instead of
+#                   pins.env MODEL; every model alias (opus, sonnet, haiku, fable) and every
+#                   sub-agent then resolves to it too, so the whole run is one model
 #   --job <name>    job name (default: <setup>-<UTC time>)
 #   --regrade-only  skip the agent job; re-grade an existing --job
 #   --dry           print the harbor commands, run nothing
@@ -38,13 +41,14 @@ die() { printf 'evals/run: %s\n' "$*" >&2; exit 1; }
 SETUP="$1"; TASKS="$(cd "$2" && pwd)"; shift 2
 case "$SETUP" in none|assflow|pstack) ;; *) die "setup must be none, assflow or pstack" ;; esac
 
-INCLUDE=(); ASSFLOW_REF=origin/main; JOB=""; REGRADE_ONLY=0; DRY=0
+INCLUDE=(); ASSFLOW_REF=origin/main; JOB=""; REGRADE_ONLY=0; DRY=0; ONE_MODEL=0
 while [ $# -gt 0 ]; do
   case "$1" in
     -i) INCLUDE+=("$2"); shift 2 ;;
     --tasks) while IFS= read -r t || [ -n "$t" ]; do [ -n "$t" ] && [ "${t#\#}" = "$t" ] && INCLUDE+=("$t"); done < "$2"; shift 2 ;;
     --assflow) ASSFLOW_REF="$2"; shift 2 ;;
     --job) JOB="$2"; shift 2 ;;
+    --model) MODEL="$2"; ONE_MODEL=1; shift 2 ;;
     --regrade-only) REGRADE_ONLY=1; shift ;;
     --dry) DRY=1; shift ;;
     *) die "unknown option $1" ;;
@@ -53,6 +57,17 @@ done
 JOB="${JOB:-$SETUP-$(date -u +%Y%m%d-%H%M%S)}"
 TOOLING="${SCALE_TOOLING:-$TASKS/../tooling}"
 [ -f "$TOOLING/patch_replay.py" ] || die "no patch_replay.py in $TOOLING (set SCALE_TOOLING)"
+
+# Model routing inside the sandbox. Default: Fable requests run on FABLE_STANDIN. With --model:
+# every alias and every sub-agent runs on that model, so a Haiku run is Haiku throughout.
+if [ "$ONE_MODEL" = 1 ]; then
+  M="${MODEL#anthropic/}"
+  MODEL_ENV=(--ae "ANTHROPIC_DEFAULT_OPUS_MODEL=$M" --ae "ANTHROPIC_DEFAULT_SONNET_MODEL=$M"
+    --ae "ANTHROPIC_DEFAULT_HAIKU_MODEL=$M" --ae "ANTHROPIC_DEFAULT_FABLE_MODEL=$M"
+    --ae "CLAUDE_CODE_SUBAGENT_MODEL=$M")
+else
+  MODEL_ENV=(--ae "ANTHROPIC_DEFAULT_FABLE_MODEL=$FABLE_STANDIN")
+fi
 
 run() { if [ "$DRY" = 1 ]; then printf '%q ' "$@"; printf '\n'; else "$@"; fi; }
 
@@ -119,7 +134,7 @@ if [ "$REGRADE_ONLY" = 0 ]; then
     --ak "version=$CLAUDE_CODE_VERSION" --ak "reasoning_effort=$EFFORT" \
     --ak disallowed_tools=WebFetch,WebSearch \
     --ak "prompt_template_path=$EVALS/setups/$SETUP/prompt.j2" \
-    --ae "ANTHROPIC_DEFAULT_FABLE_MODEL=$FABLE_STANDIN" \
+    "${MODEL_ENV[@]}" \
     --allow-agent-host "$AGENT_HOST" \
     ${SETUP_ARGS[@]+"${SETUP_ARGS[@]}"} \
     --job-name "$JOB" -o "$JOBS" -y

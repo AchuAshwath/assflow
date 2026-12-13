@@ -1,0 +1,5 @@
+# Opus on one hard task: costs about $10 a run, so run it before a release, not on every change.
+# evals/suite opus
+#
+# set	task	model
+hard51	instance_internetarchive__openlibrary-630221ab686c64e75a2ce253c893c033e4814b2e-v93c53c13d5f9b383ebb411ee7750b49dcd1a34c6	anthropic/claude-opus-5-5
