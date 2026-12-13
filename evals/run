@@ -1,0 +1,129 @@
+#!/usr/bin/env bash
+# Run one setup on a set of Harbor tasks, then re-grade every patch in a fresh sandbox.
+#
+#   evals/run <setup> <tasks-dir> [options]
+#
+#   setup       none | assflow | pstack
+#   tasks-dir   folder of Harbor tasks (for HARD-51: <scale checkout>/v2/tasks)
+#
+# Options:
+#   -i <task>       run only this task (repeatable); default: every task in tasks-dir
+#   --tasks <file>  run the task names listed in this file, one per line
+#   --assflow <ref> assflow commit for the assflow setup (default: origin/main)
+#   --job <name>    job name (default: <setup>-<UTC time>)
+#   --regrade-only  skip the agent job; re-grade an existing --job
+#   --dry           print the harbor commands, run nothing
+#
+# Needs: Docker running, uv, CLAUDE_CODE_OAUTH_TOKEN in the environment (from
+# `claude setup-token`), and Scale's tooling folder (default <tasks-dir>/../tooling,
+# or set SCALE_TOOLING). See evals/SETUP.md.
+set -euo pipefail
+
+EVALS="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+ROOT="$(cd "$EVALS/.." && pwd)"
+# shellcheck source=pins.env
+. "$EVALS/pins.env"
+# Secrets (CLAUDE_CODE_OAUTH_TOKEN) live in evals/.env, which git ignores.
+if [ -z "${CLAUDE_CODE_OAUTH_TOKEN:-}" ] && [ -f "$EVALS/.env" ]; then set -a; . "$EVALS/.env"; set +a; fi
+CACHE="${ASSFLOW_EVALS_CACHE:-$EVALS/.cache}"
+JOBS="${ASSFLOW_EVALS_JOBS:-$EVALS/jobs}"
+
+die() { printf 'evals/run: %s\n' "$*" >&2; exit 1; }
+[ $# -ge 2 ] || { sed -n '2,20p' "$0"; exit 2; }
+SETUP="$1"; TASKS="$(cd "$2" && pwd)"; shift 2
+case "$SETUP" in none|assflow|pstack) ;; *) die "setup must be none, assflow or pstack" ;; esac
+
+INCLUDE=(); ASSFLOW_REF=origin/main; JOB=""; REGRADE_ONLY=0; DRY=0
+while [ $# -gt 0 ]; do
+  case "$1" in
+    -i) INCLUDE+=("$2"); shift 2 ;;
+    --tasks) while IFS= read -r t; do [ -n "$t" ] && [ "${t#\#}" = "$t" ] && INCLUDE+=("$t"); done < "$2"; shift 2 ;;
+    --assflow) ASSFLOW_REF="$2"; shift 2 ;;
+    --job) JOB="$2"; shift 2 ;;
+    --regrade-only) REGRADE_ONLY=1; shift ;;
+    --dry) DRY=1; shift ;;
+    *) die "unknown option $1" ;;
+  esac
+done
+JOB="${JOB:-$SETUP-$(date -u +%Y%m%d-%H%M%S)}"
+TOOLING="${SCALE_TOOLING:-$TASKS/../tooling}"
+[ -f "$TOOLING/patch_replay.py" ] || die "no patch_replay.py in $TOOLING (set SCALE_TOOLING)"
+
+run() { if [ "$DRY" = 1 ]; then printf '%q ' "$@"; printf '\n'; else "$@"; fi; }
+
+# --- setup material -----------------------------------------------------------
+SETUP_ARGS=()
+build_assflow() { # assflow skills + the vendor skills vendor.lock links, as real files
+  local sha src out
+  sha="$(git -C "$ROOT" rev-parse "$ASSFLOW_REF^{commit}")"
+  out="$CACHE/assflow-$sha/skills"
+  if [ ! -d "$out" ]; then
+    src="$CACHE/assflow-$sha/src"; rm -rf "$CACHE/assflow-$sha"; mkdir -p "$src"
+    git -C "$ROOT" archive "$sha" | tar -x -C "$src"
+    ASSFLOW_TARGETS="$CACHE/assflow-$sha/links" ASSFLOW_VENDOR="$CACHE/vendor" \
+      ASSFLOW_BUILT="$CACHE/assflow-$sha/built" "$src/scripts/sync" >&2
+    mkdir -p "$out"
+    cp -RL "$CACHE/assflow-$sha/links/." "$out/"
+  fi
+  printf 'assflow %s: %s skills\n' "${sha:0:7}" "$(ls "$out" | wc -l | tr -d ' ')" >&2
+  SETUP_ARGS+=(--skill "$out")
+}
+build_pstack() { # the plugin at the pinned commit, loaded with --plugin-dir
+  local dir="$CACHE/cursor-plugins-$PSTACK_SHA"
+  if [ ! -d "$dir/$PSTACK_SUBPATH" ]; then
+    rm -rf "$dir"
+    git clone --quiet --filter=blob:none --no-checkout "$PSTACK_REPO" "$dir"
+    git -C "$dir" sparse-checkout set --no-cone "/$PSTACK_SUBPATH/" >/dev/null
+    git -C "$dir" -c advice.detachedHead=false checkout --quiet "$PSTACK_SHA"
+  fi
+  [ "$(git -C "$dir" rev-parse HEAD)" = "$PSTACK_SHA" ] || die "pstack checkout is not at $PSTACK_SHA"
+  printf 'pstack %s: %s skills\n' "${PSTACK_SHA:0:7}" "$(ls "$dir/$PSTACK_SUBPATH/skills" | wc -l | tr -d ' ')" >&2
+  SETUP_ARGS+=(--ak "plugin_dirs=$dir/$PSTACK_SUBPATH" --ak "claude_home=$EVALS/setups/pstack/claude-home")
+}
+
+# SWE-bench Pro images are linux/amd64 only. Pull each one for amd64 up front, so
+# Docker on Apple Silicon runs it under emulation instead of failing to find an
+# arm64 build. (DOCKER_DEFAULT_PLATFORM would also force Harbor's own network
+# sidecar to amd64, which it builds for the native platform, so it is not used.)
+pull_images() {
+  local dirs=() d img
+  if [ ${#INCLUDE[@]} -gt 0 ]; then for d in "${INCLUDE[@]}"; do dirs+=("$TASKS/$d"); done
+  else for d in "$TASKS"/*/; do dirs+=("${d%/}"); done; fi
+  for d in "${dirs[@]}"; do
+    img="$(sed -n 's/^docker_image *= *"\(.*\)"/\1/p' "$d/task.toml" 2>/dev/null | head -1)"
+    [ -n "$img" ] || continue
+    docker image inspect "$img" >/dev/null 2>&1 || run docker pull --quiet --platform linux/amd64 "$img"
+  done
+}
+pull_images
+
+TASK_ARGS=(-p "$TASKS")
+for t in ${INCLUDE[@]+"${INCLUDE[@]}"}; do TASK_ARGS+=(-i "$t"); done
+mkdir -p "$JOBS"
+
+# --- agent phase ----------------------------------------------------------------
+if [ "$REGRADE_ONLY" = 0 ]; then
+  [ "$DRY" = 1 ] || [ -n "${CLAUDE_CODE_OAUTH_TOKEN:-}" ] || die "CLAUDE_CODE_OAUTH_TOKEN is not set (run: claude setup-token)"
+  [ -z "${ANTHROPIC_API_KEY:-}" ] || die "ANTHROPIC_API_KEY is set; unset it so the run uses the subscription token"
+  case "$SETUP" in assflow) build_assflow ;; pstack) build_pstack ;; esac
+  run env PYTHONPATH="$EVALS/agents" bash -c 'cd "$0" && HARBOR_TELEMETRY=off uv run --project "$1" --frozen harbor "${@:2}"' "$ROOT" "$EVALS" run \
+    "${TASK_ARGS[@]}" -e docker -n 1 -k 1 --max-retries 0 \
+    --agent-setup-timeout-multiplier "${SETUP_TIMEOUT_X:-5}" \
+    -a locked_claude:LockedClaudeCode -m "$MODEL" \
+    --ak "version=$CLAUDE_CODE_VERSION" --ak "reasoning_effort=$EFFORT" \
+    --ak disallowed_tools=WebFetch,WebSearch \
+    --ak "prompt_template_path=$EVALS/setups/$SETUP/prompt.j2" \
+    --ae "ANTHROPIC_DEFAULT_FABLE_MODEL=$FABLE_STANDIN" \
+    --allow-agent-host "$AGENT_HOST" \
+    ${SETUP_ARGS[@]+"${SETUP_ARGS[@]}"} \
+    --job-name "$JOB" -o "$JOBS" -y
+fi
+
+# --- verifier in a fresh sandbox (Scale's patch_replay) ---------------------------
+[ "$DRY" = 1 ] || [ -d "$JOBS/$JOB" ] || die "no job at $JOBS/$JOB"
+run env PYTHONPATH="$TOOLING" bash -c 'cd "$0" && HARBOR_TELEMETRY=off uv run --project "$1" --frozen harbor "${@:2}"' "$ROOT" "$EVALS" run \
+  "${TASK_ARGS[@]}" -e docker -n 1 --max-retries 0 \
+  -a patch_replay:PatchReplayAgent -m replay --ak "source_job=$JOBS/$JOB" \
+  --job-name "$JOB-regrade" -o "$JOBS" -y
+
+[ "$DRY" = 1 ] || "$EVALS/table" "$JOBS/$JOB"
