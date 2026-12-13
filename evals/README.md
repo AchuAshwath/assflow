@@ -88,7 +88,12 @@ the suite stays small: the comparison is between setups, not between models.
 `--model` routes every model alias (opus, sonnet, haiku, fable) and every sub-agent to that one
 model, so the `models` column of a Haiku row shows Haiku only. A `cursor/` or `antigravity/` model
 runs in that harness ([HARNESSES.md](HARNESSES.md)). Each machine runs the lines it has a key for in
-`evals/.env` and skips the rest; `--set local` runs the easy tasks only.
+`evals/.env` and skips the rest; `--set` and `--harness` narrow it further. With two machines:
+
+| Machine | Keys in `evals/.env` | Command | Disk |
+|---|---|---|---|
+| big (HARD-51 images) | all | `evals/suite lite --set hard51` and the Claude local lines | about 20 GB of images |
+| small | Cursor, Antigravity | `evals/suite lite --set local --harness cursor,antigravity` | under 1 GB |
 
 Lines that share a set and a model run together, the three setups at once (`CONCURRENCY` = the
 number of tasks). Disk: each HARD-51 image is 3–5 GB, so the lite suite needs about 9 GB of

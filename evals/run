@@ -25,7 +25,7 @@
 #      e.g. setups/assflow-agents-md/claude-home for an always-loaded CLAUDE.md).
 #
 # Needs: Docker running, uv, the harness credential in evals/.env (CLAUDE_CODE_OAUTH_TOKEN from
-# `claude setup-token`, CURSOR_API_KEY, or GEMINI_API_KEY), and Scale's tooling folder (default <tasks-dir>/../tooling,
+# `claude setup-token`, CURSOR_API_KEY, and AGY_OAUTH_TOKEN_B64 or GEMINI_API_KEY), and Scale's tooling folder (default <tasks-dir>/../tooling,
 # or set SCALE_TOOLING). See evals/SETUP.md.
 set -euo pipefail
 
@@ -64,7 +64,8 @@ TOOLING="${SCALE_TOOLING:-$TASKS/../tooling}"
 case "$MODEL" in
   anthropic/*)   HARNESS=claude;      AGENT=locked_claude:LockedClaudeCode;          HOSTS="$AGENT_HOST";        CRED=CLAUDE_CODE_OAUTH_TOKEN; AGENT_MODEL="$MODEL" ;;
   cursor/*)      HARNESS=cursor;      AGENT=locked_cursor:LockedCursorCli;           HOSTS="$CURSOR_HOSTS";      CRED=CURSOR_API_KEY;          AGENT_MODEL="$MODEL" ;;
-  antigravity/*) HARNESS=antigravity; AGENT=locked_antigravity:LockedAntigravityCli; HOSTS="$ANTIGRAVITY_HOSTS"; CRED=GEMINI_API_KEY;          AGENT_MODEL="gemini/${MODEL#antigravity/}" ;;
+  antigravity/*) HARNESS=antigravity; AGENT=locked_antigravity:LockedAntigravityCli; HOSTS="$ANTIGRAVITY_HOSTS"; CRED=AGY_OAUTH_TOKEN_B64;     AGENT_MODEL="gemini/${MODEL#antigravity/}"
+    [ -n "${AGY_OAUTH_TOKEN_B64:-}" ] || CRED=GEMINI_API_KEY ;;
   *) die "model must start with anthropic/, cursor/ or antigravity/: $MODEL" ;;
 esac
 HARNESS_ARGS=()
@@ -72,7 +73,12 @@ for h in $HOSTS; do HARNESS_ARGS+=(--allow-agent-host "$h"); done
 case "$HARNESS" in
   claude) HARNESS_ARGS+=(--ak "version=$CLAUDE_CODE_VERSION" --ak "reasoning_effort=$EFFORT" --ak disallowed_tools=WebFetch,WebSearch) ;;
   cursor) [ -z "$CURSOR_EFFORT" ] || HARNESS_ARGS+=(--ak "reasoning_effort=$CURSOR_EFFORT") ;;
-  antigravity) [ -z "$ANTIGRAVITY_EFFORT" ] || HARNESS_ARGS+=(--ak "reasoning_effort=$ANTIGRAVITY_EFFORT") ;;
+  antigravity) [ -z "$ANTIGRAVITY_EFFORT" ] || HARNESS_ARGS+=(--ak "reasoning_effort=$ANTIGRAVITY_EFFORT")
+    if [ -n "${AGY_OAUTH_TOKEN_B64:-}" ]; then # the Antigravity subscription sign-in (SETUP.md)
+      AGY_TOKEN="$CACHE/agy-home.tar.gz"; mkdir -p "$CACHE"
+      (umask 077; printf %s "$AGY_OAUTH_TOKEN_B64" | base64 -d > "$AGY_TOKEN")
+      HARNESS_ARGS+=(--ak "oauth_token_file=$AGY_TOKEN")
+    fi ;;
 esac
 PROMPT="$EVALS/setups/$SETUP/prompt.$HARNESS.j2"; [ -f "$PROMPT" ] || PROMPT="$EVALS/setups/$SETUP/prompt.j2"
 

@@ -1,0 +1,48 @@
+#!/usr/bin/env bash
+# Sign agy (Antigravity CLI) in to your Antigravity subscription once, inside a throwaway Linux
+# container, and save the login in evals/.env as AGY_OAUTH_TOKEN_B64. evals/run copies it into
+# each sandbox, so Antigravity runs need no GEMINI_API_KEY.
+#
+#   evals/agy-login                    prints a Google URL; paste the code it gives you
+#   evals/agy-login --code-file <f>    same, but waits for the code in file <f> (for scripts)
+#
+# Run it again when runs fail with a sign-in error.
+set -euo pipefail
+EVALS="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+CODE_FILE=""
+[ "${1:-}" = --code-file ] && CODE_FILE="$2"
+NAME="agy-login-$$"
+WORK="$(mktemp -d)"; chmod 700 "$WORK"
+cleanup() { docker rm -f "$NAME" >/dev/null 2>&1 || true; rm -rf "$WORK"; }
+trap cleanup EXIT
+
+docker run -d --name "$NAME" debian:stable-slim sleep 3600 >/dev/null
+docker exec "$NAME" bash -c 'apt-get update -qq >/dev/null && apt-get install -y -qq curl ca-certificates >/dev/null 2>&1 &&
+  curl -fsSL https://antigravity.google/cli/install.sh | bash >/dev/null 2>&1'
+
+mkfifo "$WORK/in"
+sleep 3600 > "$WORK/in" & HOLD=$!
+docker exec -i "$NAME" /root/.local/bin/agy login < "$WORK/in" > "$WORK/out" 2>&1 & LOGIN=$!
+until grep -q 'accounts.google.com' "$WORK/out" 2>/dev/null; do
+  kill -0 "$LOGIN" 2>/dev/null || { cat "$WORK/out" >&2; exit 1; }
+  sleep 1
+done
+printf '\nOpen this URL, sign in with your Antigravity Google account, then paste the code:\n\n%s\n\n' \
+  "$(grep -o 'https://accounts.google.com[^ ]*' "$WORK/out" | head -1)"
+if [ -n "$CODE_FILE" ]; then
+  until [ -s "$CODE_FILE" ]; do sleep 1; done
+  CODE="$(tr -d '\r\n' < "$CODE_FILE")"
+else
+  read -r -p 'code: ' CODE
+fi
+printf '%s\n' "$CODE" > "$WORK/in"
+wait "$LOGIN" || true; kill "$HOLD" 2>/dev/null || true
+grep -q 'Signed in' "$WORK/out" || { tail -3 "$WORK/out" >&2; exit 1; }
+
+# The sign-in alone is not enough for a fresh box: keep agy's whole config folder (a few KB).
+B64="$(docker exec "$NAME" tar czf - --exclude antigravity-cli/log --exclude antigravity-cli/updater -C /root/.gemini antigravity-cli | base64 | tr -d '\n')"
+[ -n "$B64" ] || { echo "evals/agy-login: no saved sign-in found" >&2; exit 1; }
+ENV="$EVALS/.env"; touch "$ENV"; chmod 600 "$ENV"
+{ grep -v '^AGY_OAUTH_TOKEN_B64=' "$ENV" || true; printf 'AGY_OAUTH_TOKEN_B64=%s\n' "$B64"; } > "$ENV.tmp"
+mv "$ENV.tmp" "$ENV"; chmod 600 "$ENV"
+echo "signed in; AGY_OAUTH_TOKEN_B64 saved in evals/.env"

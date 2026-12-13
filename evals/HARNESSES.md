@@ -116,15 +116,21 @@ For Antigravity, install copies, not links: `cp -RL` the synced skills into
 | Harness | Run | Result |
 |---|---|---|
 | Cursor CLI | `evals/run none evals/tasks -i instance_mini-api --model cursor/grok-4.7-medium` | **[run]** 2026-12-13: install, sign-in, `*.cursor.sh` allowlist, patch capture and re-grade all work; reward 1, 0.1M tokens, 0.5 agent min. Cost is empty: Harbor has no price for this model. |
-| Antigravity CLI | none yet | **[unverified]**: needs a `GEMINI_API_KEY`. A Google sign-in (the Antigravity subscription) cannot be used in a sandbox. |
+| Antigravity CLI | `evals/run none evals/tasks -i instance_mini-api --model antigravity/gemini-4-hydrogen` | **[run]** 2026-12-13, on the Antigravity subscription (no API key): reward 1, 0.1M tokens, 0.6 agent min. Cost is Harbor's list-price estimate; the subscription pays. |
+
+**Antigravity on a subscription.** `evals/agy-login` signs agy in once in a throwaway Linux
+container (agy prints a Google URL and takes the code back) and saves agy's config folder in
+`evals/.env` as `AGY_OAUTH_TOKEN_B64`. `evals/run` unpacks it into each sandbox. The sign-in file
+alone is not enough: a fresh box then asks to sign in again. agy checks eligibility at
+`www.googleapis.com` and calls the model at `*-cloudcode-pa.googleapis.com`, so
+`ANTIGRAVITY_HOSTS` is `*.googleapis.com`.
 
 Cursor on the Plus plan runs each Grok at one fixed setting: `grok-4.7-medium`,
 `cursor-grok-4.6-medium`, `cursor-grok-4.5-medium` (`grok-4.7-high` fails with "Model unavailable on Plus").
 
-## Before the first paid run in Antigravity
+## Before the first run on a new machine
 
-1. The key in `evals/.env` (see SETUP.md).
+1. The keys in `evals/.env` (see SETUP.md).
 2. One run of `instance_mini-api` with setup `none`, to check install, sign-in, network allowlist,
    patch capture and re-grade. If the agent cannot reach its API, the sidecar log names the blocked
    host: add it to `CURSOR_HOSTS` or `ANTIGRAVITY_HOSTS`.
-3. The unverified rows above, checked and moved to **[source]** or **[run]**.

@@ -65,8 +65,9 @@ Cursor and Antigravity.
 
 | Key in `evals/.env` | From | Bills |
 |---|---|---|
-| `CURSOR_API_KEY` | Cursor dashboard → Integrations → API keys | your Cursor plan |
-| `GEMINI_API_KEY` | Google AI Studio → API keys | that Google project |
+| `CURSOR_API_KEY` | Cursor dashboard → Integrations → API keys | your Cursor plan's usage |
+| `AGY_OAUTH_TOKEN_B64` | `evals/agy-login` (one Google sign-in) | your Antigravity subscription |
+| `GEMINI_API_KEY` (instead of the line above) | Google AI Studio → API keys | that Google project |
 
 A machine with little disk runs the easy tasks only: `evals/suite lite --set local` needs one
 image of about 0.8 GB; each HARD-51 image is 3–5 GB.
