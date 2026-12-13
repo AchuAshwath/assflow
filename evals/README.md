@@ -50,6 +50,9 @@ used tokens, so a Fable row would show up there.
 | `run` | `evals/run <setup> <tasks-dir> [-i task]... [--tasks file] [--job name]`: agent job, then re-grade, then table |
 | `agents/locked_claude.py` | Harbor's `claude-code` agent plus patch capture, `plugin_dirs` and `claude_home` |
 | `table` | `evals/table <job-dir>...`: one row per setup × task, with totals |
+| `invocation` | `evals/invocation <job-dir>... [--arm-from-name]`: which skills each run called, in what order, stack skills, `--help` before use, receipts |
+| `tasks/instance_mini-api*` | a 30-second FastAPI task for invocation probes (plain and SWE-bench wording) |
+| `results/` | write-ups of eval campaigns |
 | `setups/` | prompt template and extra files per setup |
 
 Job output goes to `evals/jobs/` and built setups to `evals/.cache/`; git ignores both.
