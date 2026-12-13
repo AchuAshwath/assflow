@@ -7,6 +7,7 @@ The proof that a step ran. Each step appends one line to plan.md under `## Recei
 - entry · cultivate · plan.md v3 · re-check 4/4 confirmed · 3f2a91c
 - till · till · .prep/<slug>/till-report.md · 9 claims · 3f2a91c
 - soil-test · soil-test · facts.tsv · 7 confirmed, 1 wrong, 1 unverifiable · 3f2a91c
+- stack · ruff, fastapi · ruff: format only touched lines (ruff format --diff); fastapi: Annotated deps; uv run --help read · 3f2a91c
 - slice 1 · tdd · pytest -k discount · red a1b2c3d → green d4e5f6a · d4e5f6a
 - code-review · code-review · /code-review medium · 2 found, 2 fixed · e5f6a7b
 - prove · verification-before-completion · pytest -q · 214 passed · e5f6a7b
@@ -16,7 +17,7 @@ The proof that a step ran. Each step appends one line to plan.md under `## Recei
 
 Format: `step · skill · command or file · result · head SHA` — five fields, ` · ` between them.
 
-Step names (the first field), fixed: `till` `soil-test` `plot` `attack` `entry` `slice <n>` `wrong versions` `prove` `code-review` `interface-review` `scope` `pr` `handoff` `watch` `fix <n>` `gate` `merge`.
+Step names (the first field), fixed: `till` `soil-test` `plot` `attack` `entry` `stack` `slice <n>` `wrong versions` `prove` `code-review` `interface-review` `scope` `pr` `handoff` `watch` `fix <n>` `gate` `merge`.
 
 Rules:
 1. Write it when the step ends, never in advance.
