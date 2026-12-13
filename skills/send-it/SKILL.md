@@ -1,6 +1,6 @@
 ---
 name: send-it
-description: Use when the user says "send it" ("send it: <task>", "/send-it"). Not for anything else, even if the user wants work done.
+description: 'Use when the user says "send it" ("send it: <task>", "/send-it"). Not for anything else, even if the user wants work done.'
 ---
 
 # send-it
