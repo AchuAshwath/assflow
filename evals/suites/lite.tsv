@@ -1,0 +1,16 @@
+# The light suite: run it on every assflow change. evals/suite lite
+# One model per task, all three stacks (none, assflow, pstack) on each line.
+# set: hard51 = SWE-bench Pro HARD-51 (evals/tasks/fetch), local = evals/tasks/.
+# Lines whose model is not anthropic/* wait for the Cursor and Antigravity runners (#40).
+#
+# set	task	model
+hard51	instance_internetarchive__openlibrary-322d7a46cdc965bfabbf9500e98fde098c9d95b2-v13642507b4fc1f8d234172bf8129942da2c2ca26	anthropic/claude-sonnet-5-5
+hard51	instance_element-hq__element-web-772df3021201d9c73835a626df8dcb6334ad9a3e-vnan	anthropic/claude-haiku-5-5
+local	instance_mini-api	anthropic/claude-haiku-5-5
+local	instance_mini-api-spec	anthropic/claude-haiku-5-5
+hard51	instance_internetarchive__openlibrary-53d376b148897466bb86d5accb51912bbbe9a8ed-v08d8e8889ec945ab821fb156c04c7d2e2810debb	cursor/grok-4.6
+hard51	instance_internetarchive__openlibrary-0dc5b20fa186f9714f8a838178597e69f549d026-v2d9a6c849c60ed19fd0858ce9e40b7cc8e097e59	antigravity/gemini-4-hydrogen
+local	instance_mini-api	cursor/grok-4.7
+local	instance_mini-api	antigravity/gemini-4-hydrogen
+local	instance_mini-api-spec	cursor/grok-4.5
+local	instance_mini-api-spec	antigravity/gemini-4-hydrogen
