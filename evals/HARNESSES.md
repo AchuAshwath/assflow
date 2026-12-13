@@ -1,5 +1,8 @@
 # Running the comparison from Cursor CLI and Antigravity
 
+> Depends on the eval harness PR (#28): `evals/run`, `evals/agents/locked_claude.py` and `SETUP.md`
+> named below arrive with it. Merge this page after #28.
+
 `evals/run` drives Claude Code. Harbor 0.28.0 also has built-in agents for Cursor's CLI
 (`cursor-cli`) and for Antigravity (`antigravity-cli`, `antigravity-sdk`), so the same tasks can
 run in those harnesses. This page says what Harbor does for each, how each one loads skills, and
@@ -18,14 +21,15 @@ read in that code or doc; **[unverified]** marks a claim nobody has run or read 
 | Credential | `CLAUDE_CODE_OAUTH_TOKEN` (subscription) | `CURSOR_API_KEY` | `GEMINI_API_KEY` or `GOOGLE_API_KEY`, or Google ADC | `GEMINI_API_KEY` |
 | Pin the CLI version | `--ak version=` | not supported: the installer takes no version **[source]** | `--ak version=` | package version |
 | Where `--skill` lands | `$CLAUDE_CONFIG_DIR/skills/` | `~/.cursor/skills/` | `~/.gemini/antigravity-cli/skills/` | skill paths, `~/.claude/skills`, `~/.agents/skills` and others |
-| Effort | `--effort` | `--model=<model>[effort=<x>]` | `--effort` (gateway runs) | not an option |
-| Cost in `result.json` | Claude Code's own `total_cost_usd` | the CLI's `totalCost` if it reports one, else Harbor's rate table or `--ak pricing=` | LiteLLM's price list; empty if the model is not listed | `0.0` placeholder: **not measured** |
+| Effort | `--effort` | `--model=<model>[effort=<x>]` | `--effort` (gateway runs) | `--ak reasoning_effort=` → Gemini `thinking_level` (`minimal` … `extra_high`) |
+| Cost in `result.json` | Claude Code's own `total_cost_usd` | the CLI's `totalCost` if it reports one, else Harbor's rate table or `--ak pricing=` | LiteLLM's price list; empty if the model is not listed | Harbor's `MODEL_PRICING` table when the SDK reports `0.0`; Gemini 3.5 Flash, 3.1 Flash Lite, 3.1 Pro preview and 2.5 only |
 | Web tools off by Harbor | yes | no; only the network policy blocks them | no; only the network policy blocks them | no |
 
 Sources: `cursor_cli.py` (`install`, `_build_register_skills_command`, `_model_arg`, `CursorCliOptions`,
 `_CURSOR_PRICING_PER_MILLION`), `antigravity_cli.py` (`_build_register_skills_command`,
 `_apply_stream_usage`, `AntigravityCliOptions`), `antigravity_sdk.py` (`DEFAULT_SKILL_PATHS`),
-`antigravity_sdk_runner.py` (`"total_cost_usd": 0.0`), `docs-mintlify/agents/agent-auth-resolution.mdx`
+`antigravity_sdk.py` (`MODEL_PRICING`, `populate_context_post_run`, `REASONING_EFFORT`),
+`antigravity_sdk_runner.py` (`thinking_level_map`), `docs-mintlify/agents/agent-auth-resolution.mdx`
 (credential table), `docs-mintlify/agents/pre-integrated-agents.mdx` (Skills and Native web tools rows).
 
 ## Cursor CLI
@@ -56,8 +60,12 @@ cost column is Cursor's number. For a fair comparison with the Claude Code runs,
 
 ## Antigravity
 
-Harbor has two agents. Use `antigravity-cli` for a comparison: `antigravity-sdk` reports cost as
-`0.0`, so the cost column would be empty **[source]**.
+Harbor has two agents. Both report cost. `antigravity-cli` prices tokens with LiteLLM's list.
+`antigravity-sdk` reports `0.0` itself, and Harbor then prices the tokens from its own
+`MODEL_PRICING` table, which lists only some Gemini models; any other model gets no cost
+**[source: `antigravity_sdk.py` `populate_context_post_run`]**. Both take an effort. Pick
+`antigravity-cli` when the run should match how a person uses Antigravity, and the SDK when the
+skill paths matter (see Skills below).
 
 **Run.** `agy` runs headless with a 24-hour print timeout, and Harbor's trial timeout is the real
 budget **[source: `_PRINT_TIMEOUT`]**. Auth is a Gemini API key (Harbor writes
