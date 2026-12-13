@@ -59,6 +59,18 @@ umask 077; echo 'CLAUDE_CODE_OAUTH_TOKEN=<token>' > evals/.env
 Unset `ANTHROPIC_API_KEY` in the shell that runs the eval, or the run would bill that key.
 `evals/run` refuses to start while it is set.
 
+**Cursor and Antigravity (optional).** Add a key for each harness this machine should run. The
+suite runs the lines it has a key for and skips the rest, so one machine can run Claude and another
+Cursor and Antigravity.
+
+| Key in `evals/.env` | From | Bills |
+|---|---|---|
+| `CURSOR_API_KEY` | Cursor dashboard → Integrations → API keys | your Cursor plan |
+| `GEMINI_API_KEY` | Google AI Studio → API keys | that Google project |
+
+A machine with little disk runs the easy tasks only: `evals/suite lite --set local` needs one
+image of about 0.8 GB; each HARD-51 image is 3–5 GB.
+
 ## 4. Task set
 
 `evals/run` takes a folder of Harbor tasks. For SWE-bench Pro HARD-51, fetch and check the

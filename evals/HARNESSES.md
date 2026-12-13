@@ -1,9 +1,11 @@
 # Running the comparison from Cursor CLI and Antigravity
 
-`evals/run` drives Claude Code. Harbor 0.28.0 also has built-in agents for Cursor's CLI
+`evals/run --model cursor/<slug>` and `--model antigravity/<slug>` run these harnesses with the same
+patch capture and re-grade as Claude Code (`agents/locked_cursor.py`, `agents/locked_antigravity.py`).
+Harbor 0.28.0 has built-in agents for Cursor's CLI
 (`cursor-cli`) and for Antigravity (`antigravity-cli`, `antigravity-sdk`), so the same tasks can
 run in those harnesses. This page says what Harbor does for each, how each one loads skills, and
-what is still unverified. Nothing on this page has been run.
+what is still unverified.
 
 How this was checked: by reading Harbor 0.28.0's source (`src/harbor/agents/installed/`, the
 `v0.28.0` tag) and docs (`docs-mintlify/`), and assflow's own `SETUP.md`. **[source]** marks a fact
@@ -97,13 +99,32 @@ On 2026-12-13 each harness got `send it: Add a GET /health endpoint…` on a cop
 For Antigravity, install copies, not links: `cp -RL` the synced skills into
 `~/.gemini/config/skills`, and copy again after each `scripts/sync`.
 
-## What is needed before a paid run in either harness
+## How evals/run sets up each harness
 
-1. A patch-capture agent. The fresh-sandbox re-grade needs `/logs/agent/model.patch`. Today only
-   `evals/agents/locked_claude.py` writes it; Cursor and Antigravity need the same capture (record the
-   base commit before the run, diff against it after).
-2. The credential (`CURSOR_API_KEY`, or a Gemini key) in `evals/.env`, and the API host for
-   `--allow-agent-host`.
-3. One free plumbing run with an invalid key, as was done for Claude Code: install, skill upload,
-   network allowlist and re-grade all work before any model call.
-4. The unverified rows above, checked and moved to **[source]** or **[run]**.
+| | Cursor CLI | Antigravity CLI |
+|---|---|---|
+| Agent | `locked_cursor:LockedCursorCli` | `locked_antigravity:LockedAntigravityCli` |
+| Model | `--model cursor/grok-4.6` → `cursor-agent --model grok-4.6` | `--model antigravity/gemini-4-hydrogen` → `agy --model gemini-4-hydrogen --effort high` |
+| Hosts the agent may reach | `CURSOR_HOSTS` in `pins.env` (`*.cursor.sh`) | `ANTIGRAVITY_HOSTS` (`generativelanguage.googleapis.com`) |
+| assflow | skills with `--skill` | skills with `--skill` (real files, not links) |
+| pstack | the Cursor build: `pstack/skills` with `--skill`; `pstack/agents` and `setups/pstack/cursor-home/rules/pstack-models.mdc` (every role `inherit-parent`) into `~/.cursor` | `pstack/skills` only: pstack has no Antigravity build |
+| pstack prompt | `setups/pstack/prompt.cursor.j2`: `/poteto-mode <task>` | `setups/pstack/prompt.antigravity.j2`: `Use the poteto-mode skill for this task: <task>` |
+| Skills table (`evals/invocation`) | not yet: it reads Claude Code transcripts only | not yet |
+
+## Checked
+
+| Harness | Run | Result |
+|---|---|---|
+| Cursor CLI | `evals/run none evals/tasks -i instance_mini-api --model cursor/grok-4.7-medium` | **[run]** 2026-12-13: install, sign-in, `*.cursor.sh` allowlist, patch capture and re-grade all work; reward 1, 0.1M tokens, 0.5 agent min. Cost is empty: Harbor has no price for this model. |
+| Antigravity CLI | none yet | **[unverified]**: needs a `GEMINI_API_KEY`. A Google sign-in (the Antigravity subscription) cannot be used in a sandbox. |
+
+Cursor on the Plus plan runs each Grok at one fixed setting: `grok-4.7-medium`,
+`cursor-grok-4.6-medium`, `cursor-grok-4.5-medium` (`grok-4.7-high` fails with "Model unavailable on Plus").
+
+## Before the first paid run in Antigravity
+
+1. The key in `evals/.env` (see SETUP.md).
+2. One run of `instance_mini-api` with setup `none`, to check install, sign-in, network allowlist,
+   patch capture and re-grade. If the agent cannot reach its API, the sidecar log names the blocked
+   host: add it to `CURSOR_HOSTS` or `ANTIGRAVITY_HOSTS`.
+3. The unverified rows above, checked and moved to **[source]** or **[run]**.

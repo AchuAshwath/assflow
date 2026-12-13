@@ -11,7 +11,8 @@ Columns:
   reward     re-graded reward (1 = every hidden test passes), else "-"
   in-box     reward from the verifier in the agent's own sandbox
   tokens     input (cache reads and writes included) + output, all models and sub-agents
-  cost       Claude Code's own list-price estimate (total_cost_usd), not a bill
+  cost       the harness's own list-price estimate (Claude Code: total_cost_usd), not a bill;
+             empty when Harbor has no price for the model
   agent min  wall time of the agent phase only (no image pull, install or tests)
   models     every model that used tokens; a Fable row here breaks the no-Fable rule
   patch      bytes of the captured diff (0 = the agent changed nothing)
@@ -60,8 +61,14 @@ def short_task(name: str) -> str:
 def setup_of(job: Path) -> str:
     config = load(job / "config.json")
     text = json.dumps(config)
-    m = re.search(r"setups/([a-z0-9_-]+)/prompt\.j2", text)
+    m = re.search(r"setups/([a-z0-9_-]+)/prompt(?:\.[a-z]+)?\.j2", text)
     return m.group(1) if m else job.name
+
+
+def model_of(job: Path) -> str:
+    """The job's model, for harnesses that report no per-model usage (Cursor, Antigravity)."""
+    agents = load(job / "config.json").get("agents") or [{}]
+    return str(agents[0].get("model_name") or "")
 
 
 def trials(job: Path) -> dict[str, dict]:
@@ -93,7 +100,7 @@ def rows_for(job: Path) -> list[dict]:
                 "tokens": (n_in or 0) + (n_out or 0) if n_in is not None else None,
                 "cost_usd": ctx.get("cost_usd"),
                 "agent_min": minutes(result.get("agent_execution")),
-                "models": ",".join(sorted((ctx.get("model_usage") or {}).keys())),
+                "models": ",".join(sorted((ctx.get("model_usage") or {}).keys())) or model_of(job),
                 "patch_bytes": patch.stat().st_size if patch.exists() else None,
                 "error": error or "",
                 "job": job.name,

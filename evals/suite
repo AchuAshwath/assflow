@@ -2,11 +2,15 @@
 # Run a suite: every line of evals/suites/<name>.tsv under all three stacks, then write one
 # results file. Lines that share a set and a model run together, the three stacks at once.
 #
-#   evals/suite <name> [--assflow <ref>] [--dry]
+#   evals/suite <name> [--set hard51|local] [--assflow <ref>] [--dry]
 #
 #   name        a file in evals/suites/ without .tsv (lite, opus)
+#   --set       run only lines of this set (local needs no HARD-51 image: under 1 GB of disk)
 #   --assflow   assflow commit for the assflow stack (default: origin/main)
 #   --dry       print what would run, run nothing
+#
+# Each machine runs the lines it has a key for in evals/.env (CLAUDE_CODE_OAUTH_TOKEN,
+# CURSOR_API_KEY, GEMINI_API_KEY) and skips the rest.
 #
 # Writes evals/results/<UTC date>-<name>.md: the pins, the stack-by-stack table
 # (evals/table) and which skills ran (evals/invocation). Raw traces stay in evals/jobs/.
@@ -15,19 +19,21 @@ set -euo pipefail
 EVALS="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ROOT="$(cd "$EVALS/.." && pwd)"
 die() { printf 'evals/suite: %s\n' "$*" >&2; exit 1; }
-[ $# -ge 1 ] || { sed -n '2,13p' "$0"; exit 2; }
+[ $# -ge 1 ] || { sed -n '2,16p' "$0"; exit 2; }
 NAME="$1"; shift
 FILE="$EVALS/suites/$NAME.tsv"; [ -f "$FILE" ] || die "no suite $FILE"
-REF=origin/main; DRY=0
+REF=origin/main; DRY=0; ONLY_SET=
 while [ $# -gt 0 ]; do
   case "$1" in
     --assflow) REF="$2"; shift 2 ;;
+    --set) ONLY_SET="$2"; shift 2 ;;
     --dry) DRY=1; shift ;;
     *) die "unknown option $1" ;;
   esac
 done
 
 STAMP="$(date -u +%Y%m%d-%H%M)"
+if [ -f "$EVALS/.env" ]; then set -a; . "$EVALS/.env"; set +a; fi
 HARD="$("$EVALS/tasks/fetch" | tail -1)"
 export SCALE_TOOLING="$HARD/../tooling"
 JOBS="${ASSFLOW_EVALS_JOBS:-$EVALS/jobs}"
@@ -36,20 +42,27 @@ SHA="$(git -C "$ROOT" rev-parse --short "$REF^{commit}")"
 # group key: set<TAB>model -> task list
 GROUPS_FILE="$(mktemp)"; trap 'rm -f "$GROUPS_FILE"' EXIT
 grep -v '^#' "$FILE" | awk -F'\t' 'NF>=3 {print $1 "\t" $3 "\t" $2}' | sort > "$GROUPS_FILE"
-ALL_JOBS=(); SKIPPED=()
+ALL_JOBS=(); ASSFLOW_JOBS=(); SKIPPED=()
 for key in $(cut -f1,2 "$GROUPS_FILE" | sort -u | tr '\t' '|'); do
   set_="${key%%|*}"; model="${key#*|}"
+  [ -z "$ONLY_SET" ] || [ "$set_" = "$ONLY_SET" ] || continue
   case "$model" in
-    anthropic/*) ;;
-    *) SKIPPED+=("$model ($set_)"); continue ;;
+    anthropic/*) cred=CLAUDE_CODE_OAUTH_TOKEN ;;
+    cursor/*) cred=CURSOR_API_KEY ;;
+    antigravity/*) cred=GEMINI_API_KEY ;;
+    *) die "unknown model prefix: $model" ;;
   esac
+  # Each machine runs the lines it has a key for: the work Mac Claude, the Air Cursor and Antigravity.
+  if [ -z "${!cred:-}" ]; then SKIPPED+=("$model ($set_): no $cred on this machine"); continue; fi
   dir="$EVALS/tasks"; [ "$set_" = hard51 ] && dir="$HARD"
   tasks=(); while IFS=$'\t' read -r s m t; do [ "$s|$m" = "$key" ] && tasks+=("$t"); done < "$GROUPS_FILE"
   args=(); for t in "${tasks[@]}"; do args+=(-i "$t"); done
-  short="${model#anthropic/claude-}"
+  short="${model#*/}"; short="${short#claude-}"
   pids=()
   for stack in none assflow pstack; do
     job="$NAME-$STAMP-$set_-$short-$stack"; ALL_JOBS+=("$JOBS/$job")
+    # evals/invocation reads Claude Code transcripts only
+    case "$model|$stack" in anthropic/*\|assflow) ASSFLOW_JOBS+=("$JOBS/$job") ;; esac
     cmd=(env CONCURRENCY="${#tasks[@]}" "$EVALS/run" "$stack" "$dir" "${args[@]}" --model "$model" --assflow "$REF" --job "$job")
     if [ "$DRY" = 1 ]; then printf '%q ' "${cmd[@]}"; printf '\n'; continue; fi
     printf 'start %s (%s tasks)\n' "$job" "${#tasks[@]}" >&2
@@ -57,17 +70,16 @@ for key in $(cut -f1,2 "$GROUPS_FILE" | sort -u | tr '\t' '|'); do
   done
   for p in ${pids[@]+"${pids[@]}"}; do wait "$p" || printf 'evals/suite: a job in %s failed, see its .log\n' "$key" >&2; done
 done
-for s in ${SKIPPED[@]+"${SKIPPED[@]}"}; do printf 'skipped %s: no runner for this harness yet (#40)\n' "$s" >&2; done
+for s in ${SKIPPED[@]+"${SKIPPED[@]}"}; do printf 'skipped %s\n' "$s" >&2; done
 [ "$DRY" = 1 ] && exit 0
 
 OUT="$EVALS/results/$(date -u +%Y-%m-%d)-$NAME.md"; mkdir -p "$EVALS/results"
-ASSFLOW_JOBS=(); for j in "${ALL_JOBS[@]}"; do case "$j" in *-assflow) ASSFLOW_JOBS+=("$j") ;; esac; done
 {
   printf '# Suite %s, %s UTC\n\n' "$NAME" "$STAMP"
   printf 'assflow `%s` · pins: `%s` · suite file: `evals/suites/%s.tsv`\n\n' "$SHA" "$(grep -E '^(CLAUDE_CODE_VERSION|EFFORT|PSTACK_SHA)=' "$EVALS/pins.env" | tr '\n' ' ')" "$NAME"
   printf '## Result per stack\n\n'; "$EVALS/table" "${ALL_JOBS[@]}" || true
-  printf '\n## Skills the assflow stack called\n\n'; [ ${#ASSFLOW_JOBS[@]} -eq 0 ] || "$EVALS/invocation" "${ASSFLOW_JOBS[@]}" || true
-  [ ${#SKIPPED[@]} -eq 0 ] || { printf '\nNot run (no runner yet, #40):'; printf ' %s;' "${SKIPPED[@]}"; printf '\n'; }
+  printf '\n## Skills the assflow stack called (Claude Code runs)\n\n'; [ ${#ASSFLOW_JOBS[@]} -eq 0 ] || "$EVALS/invocation" "${ASSFLOW_JOBS[@]}" || true
+  [ ${#SKIPPED[@]} -eq 0 ] || { printf '\nNot run on this machine:'; printf ' %s;' "${SKIPPED[@]}"; printf '\n'; }
   printf '\nTraces: `evals/jobs/%s-%s-*`\n' "$NAME" "$STAMP"
 } > "$OUT"
 printf 'wrote %s\n' "$OUT" >&2

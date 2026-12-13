@@ -51,6 +51,7 @@ used tokens, so a Fable row would show up there.
 | `suite` | `evals/suite <name> [--assflow ref] [--dry]`: every line of `suites/<name>.tsv` under all three setups, then one results file |
 | `suites/lite.tsv`, `suites/opus.tsv` | the regular light suite, and one Opus task for before a release |
 | `agents/locked_claude.py` | Harbor's `claude-code` agent plus patch capture, `plugin_dirs` and `claude_home` |
+| `agents/locked_cursor.py`, `agents/locked_antigravity.py` | Harbor's `cursor-cli` and `antigravity-cli` agents plus the same patch capture (`agents/_locked.py`); see [HARNESSES.md](HARNESSES.md) |
 | `table` | `evals/table <job-dir>...`: one row per setup × task, with totals |
 | `invocation` | `evals/invocation <job-dir>... [--arm-from-name]`: which skills each run called, in what order, stack skills, `--help` before use, receipts |
 | `tasks/instance_mini-api*` | a 30-second FastAPI task for invocation probes (plain and SWE-bench wording) |
@@ -65,7 +66,7 @@ One command runs a fixed list of tasks under all three setups and writes one res
 
 ```bash
 evals/suite lite --dry     # print the commands, run nothing (free)
-evals/suite lite           # about 1 hour, about $10 on the Claude seat
+evals/suite lite           # Claude lines: about 1 hour, about $10 on the Claude seat
 evals/suite opus           # before a release: 1 hard task on Opus, about $10 per setup
 ```
 
@@ -78,11 +79,16 @@ the suite stays small: the comparison is between setups, not between models.
 | `lite` | openlibrary 322d7a4 | Sonnet 5.5 | hard |
 | `lite` | element-web 772df30 | Haiku 5.5 | hard |
 | `lite` | `instance_mini-api`, `instance_mini-api-spec` | Haiku 5.5 | easy |
+| `lite` | openlibrary 53d376b | Grok 4.6 (Cursor) | hard |
+| `lite` | openlibrary 0dc5b20 | Gemini 4 Hydrogen (Antigravity) | hard |
+| `lite` | `instance_mini-api` | Grok 4.7 and Gemini 4 Hydrogen | easy |
+| `lite` | `instance_mini-api-spec` | Grok 4.5 and Gemini 4 Hydrogen | easy |
 | `opus` | openlibrary 630221a ("Best Book Awards") | Opus 5.5 | hard |
 
 `--model` routes every model alias (opus, sonnet, haiku, fable) and every sub-agent to that one
-model, so the `models` column of a Haiku row shows Haiku only. Lines for Grok and Gemini are in
-`lite.tsv` already; `suite` skips them until the Cursor and Antigravity runners exist (#40).
+model, so the `models` column of a Haiku row shows Haiku only. A `cursor/` or `antigravity/` model
+runs in that harness ([HARNESSES.md](HARNESSES.md)). Each machine runs the lines it has a key for in
+`evals/.env` and skips the rest; `--set local` runs the easy tasks only.
 
 Lines that share a set and a model run together, the three setups at once (`CONCURRENCY` = the
 number of tasks). Disk: each HARD-51 image is 3–5 GB, so the lite suite needs about 9 GB of
