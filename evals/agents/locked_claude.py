@@ -28,27 +28,9 @@ from harbor.agents.installed.claude_code import ClaudeCode, ClaudeCodeOptions
 from harbor.environments.base import BaseEnvironment
 from harbor.models.agent.context import AgentContext
 
+from _locked import locked_run
+
 _PLUGIN_ROOT = "/runtime/plugins"
-_REPO = (
-    'repo=$(git -C /app rev-parse --show-toplevel 2>/dev/null '
-    '|| git -C /testbed rev-parse --show-toplevel 2>/dev/null || echo /app); cd "$repo"'
-)
-_RECORD_BASE = (
-    f"mkdir -p /logs/agent; {_REPO} && git rev-parse HEAD > /logs/agent/base_sha"
-)
-# The same commands run again in the fresh sandbox by patch_replay, so the
-# patch must apply to the base commit: diff the index against base_sha.
-_CAPTURE = (
-    f"{_REPO} && base=$(cat /logs/agent/base_sha 2>/dev/null || git rev-parse HEAD) && "
-    "git add -A 2>/dev/null; git diff --cached --binary \"$base\" > /logs/agent/model.patch 2>/dev/null; "
-    "git reset -q 2>/dev/null; wc -c < /logs/agent/model.patch; true"
-)
-# Plan folders (assflow's .prep/) are git-excluded, so the patch misses them: copy them out
-# for evals/invocation to read the receipts.
-_COPY_PLANS = (
-    f"{_REPO} && mkdir -p /logs/agent/prep && "
-    "for d in \"$repo/.prep\" /root/.prep /tmp/.prep; do [ -d \"$d\" ] && cp -r \"$d/.\" /logs/agent/prep/; done; true"
-)
 
 
 class LockedClaudeCodeOptions(ClaudeCodeOptions):
@@ -112,18 +94,8 @@ class LockedClaudeCode(ClaudeCode):
     async def run(
         self, instruction: str, environment: BaseEnvironment, context: AgentContext
     ) -> None:
-        await environment.exec(command=_RECORD_BASE, user="root", timeout_sec=120)
-        await self._upload_extras(environment)
-        try:
-            await super().run(instruction, environment, context)
-        finally:
-            try:
-                result = await environment.exec(
-                    command=_CAPTURE, user="root", timeout_sec=300
-                )
-                await environment.exec(command=_COPY_PLANS, user="root", timeout_sec=120)
-                self.logger.info(
-                    f"model.patch bytes: {(result.stdout or '').strip()}"
-                )
-            except Exception as exc:  # never hide the trial's own outcome
-                self.logger.warning(f"patch capture failed: {exc}")
+        async def body() -> None:
+            await self._upload_extras(environment)
+            await super(LockedClaudeCode, self).run(instruction, environment, context)
+
+        await locked_run(self, environment, body)
