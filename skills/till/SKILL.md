@@ -1,6 +1,6 @@
 ---
 name: till
-description: Gets up to speed on the ground before a build is planned - syncs, reads every cited source and the code path, and returns what was synced, read and not read, a short map, one real example and a list of claims to verify. Use only when the user says "till" ("till this", "/till") or when prep calls it. It does not verify; soil-test does.
+description: Use when the user says "till" ("till this", "/till"), or when prep calls it.
 ---
 
 # till
@@ -31,7 +31,7 @@ Synced:  api   main@3f2a91c   fetched 2026-11-24 10:12   (clean, fast-forwarded 
 1. Follow the path end to end: entry point → logic → storage → where the output is read (API, UI, job, report).
 2. For "why": `git log -L` / blame on the lines that matter, the PR that added them.
 3. For a bug: build one command that shows it (a test, a script, a request) and run it.
-4. For a UI question: open the page in a browser (`agent-browser`, or the `run` skill) and look.
+4. For a UI question: open the page in a browser (`agent-browser`, or call the Skill tool with `run`) and look.
 
 ## 3. Report
 
