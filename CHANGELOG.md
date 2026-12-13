@@ -5,6 +5,7 @@ Each entry: what changed, why (the evidence), and the number we expect to move.
 ## Unreleased
 
 - Removed `evals/` (the Harbor harness, the lite suite, the Cursor and Antigravity runners, the SWE-bench Pro task pins). Why: every stack passed the hidden tests (40 of 41 runs, #40), so pass/fail in a sandbox cannot see what assflow is for: catching the mistakes a plain agent makes and giving a better PR. The sandbox also has no GitHub, so a `send it` run there is not how assflow is used. The run log stays in #40 and the goal in #45; the files stay in git history (`evals/results/2026-12-13-invocation.md`, cited above, is at commit 4cfcba2). Expect: the repo is skills and markdown again; quality is judged on real PRs.
+- `send-it`: removed the Offline rule and the "no remote" row of the excuses table. Why: they were added (b696684) so send-it would run in the eval sandbox, which has no GitHub; send-it is for a repo with git and GitHub. Expect: no change in a real repo.
 
 - `prep`: under `Run: send-it` or `Run: full-send`, a yolo plan ends with a `cultivate` Skill call, not a reply; the yolo presentation goes into plan.md. Why: in the lite suite on 2026-12-13 (#40), send-it on Haiku 5.5 (element-web 772df30, assflow at b8780d9) ran prep for 44 minutes and ended the session with "Next step for send-it: cultivate builds from this plan path": prep's "return the plan path to the caller" read as a final reply, and a skill runs in its caller's session, so the reply ended the run with an empty patch (#43). Expect: the same run reaches cultivate and leaves a patch.
 
