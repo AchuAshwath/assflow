@@ -65,6 +65,7 @@ vendor.lock    every vendor skill: repo, commit, path, licence, linked?, why
 scripts/sync   download vendor skills at those commits and link everything
 vendor-extend/ add-ons appended to a vendor skill at sync (babysit-pr: self review)
 skills/send-it/references/tiers.yaml  the one file that names models: preferred model + effort per tier
+evals/         compare setups (no skills, assflow, pstack) on the same tasks with Harbor: evals/README.md
 ```
 
 ## Improving it
