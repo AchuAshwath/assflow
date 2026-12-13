@@ -9,13 +9,11 @@ Grow what prep laid out, and prove it grew. cultivate builds from plan.md; it do
 
 **First:** copy steps 0–6 into your todo tool. After each step, append its receipt to plan.md `## Receipts` (`../send-it/references/receipts.md`) in the same shell call as the step's last command, not in a call of its own. No receipt = not done. A skip is a receipt with a reason this skill allows. At bed and field size, "call the Skill tool with `X`" means exactly that, and the receipt's skill field is `X`; an `inline` receipt does not count.
 
-**Gates.** Before each step, check that every earlier step has its receipt: `grep -E '^- (entry|stack|slice [0-9]+|wrong versions|prove|code-review|scope) · ' <plan>` lists them. One missing → go back and run it, then continue. Never write a receipt for a step that did not run.
-
 **Context:** every tool call re-reads the whole conversation, so make fewer, fuller calls. Batch reads into one command, keep test output to failures (`-q`), and never run a command again just to see its output.
 
 **Modes:** attended (default, the human is here: one stop at step 5) · unattended (send-it called you: no stop, the before/after goes in the PR body).
 
-0. **Entry.** plan.md status is approved or `auto`, `Needed` is empty, and prep's receipts are there (`till`, `soil-test`, and above seed `plot` and `attack`) — else call the Skill tool with `prep`, name what is missing, and stop. Fresh branch from the plan's base. Other work in flight: call the Skill tool with `using-git-worktrees`. Code moved since the plan's Synced SHA in its places → re-run the plan's re-check commands; a fact now wrong → back to prep with the evidence.
+0. **Entry.** plan.md status is approved or `auto`, and `Needed` is empty — else call the Skill tool with `prep` and stop. Fresh branch from the plan's base. Other work in flight: call the Skill tool with `using-git-worktrees`. Code moved since the plan's Synced SHA in its places → re-run the plan's re-check commands; a fact now wrong → back to prep with the evidence.
    Leaves: receipt `entry`.
 1. **Stack, then tests, then code.**
    - **Stack first.** Take the skills in plan.md `Skills for cultivate`, add every skill whose signal matches in `references/skill-map.md` §Stack skills (the repo's config, or the files in Places touched), and call the Skill tool once per skill (a `read-only` one: read its SKILL.md). A matching signal is not optional.
