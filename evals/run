@@ -37,7 +37,7 @@ INCLUDE=(); ASSFLOW_REF=origin/main; JOB=""; REGRADE_ONLY=0; DRY=0
 while [ $# -gt 0 ]; do
   case "$1" in
     -i) INCLUDE+=("$2"); shift 2 ;;
-    --tasks) while IFS= read -r t; do [ -n "$t" ] && [ "${t#\#}" = "$t" ] && INCLUDE+=("$t"); done < "$2"; shift 2 ;;
+    --tasks) while IFS= read -r t || [ -n "$t" ]; do [ -n "$t" ] && [ "${t#\#}" = "$t" ] && INCLUDE+=("$t"); done < "$2"; shift 2 ;;
     --assflow) ASSFLOW_REF="$2"; shift 2 ;;
     --job) JOB="$2"; shift 2 ;;
     --regrade-only) REGRADE_ONLY=1; shift ;;
@@ -87,7 +87,7 @@ build_pstack() { # the plugin at the pinned commit, loaded with --plugin-dir
 # sidecar to amd64, which it builds for the native platform, so it is not used.)
 pull_images() {
   local dirs=() d img
-  if [ ${#INCLUDE[@]} -gt 0 ]; then for d in "${INCLUDE[@]}"; do dirs+=("$TASKS/$d"); done
+  if [ ${#INCLUDE[@]} -gt 0 ]; then for d in "${INCLUDE[@]}"; do [ -f "$TASKS/$d/task.toml" ] || die "no task $d in $TASKS"; dirs+=("$TASKS/$d"); done
   else for d in "$TASKS"/*/; do dirs+=("${d%/}"); done; fi
   for d in "${dirs[@]}"; do
     img="$(sed -n 's/^docker_image *= *"\(.*\)"/\1/p' "$d/task.toml" 2>/dev/null | head -1)"

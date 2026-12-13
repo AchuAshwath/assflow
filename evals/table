@@ -37,8 +37,9 @@ def load(path: Path) -> dict:
 def minutes(timing: dict | None) -> float | None:
     if not timing or not timing.get("started_at") or not timing.get("finished_at"):
         return None
-    start = datetime.fromisoformat(timing["started_at"])
-    end = datetime.fromisoformat(timing["finished_at"])
+    # Harbor writes UTC times ending in "Z"; fromisoformat accepts that only from Python 3.11.
+    start = datetime.fromisoformat(timing["started_at"].replace("Z", "+00:00"))
+    end = datetime.fromisoformat(timing["finished_at"].replace("Z", "+00:00"))
     return (end - start).total_seconds() / 60
 
 
