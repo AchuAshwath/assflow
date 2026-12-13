@@ -12,8 +12,10 @@ Per trial:
             verification-before-completion, code-review (a sub-agent's call counts). At seed size
             till and soil-test may run inline and plot is skipped, so they are left out.
   order     the first calls of those skills come in workflow order (yes / no)
-  stack     share of the expected stack skills called (--stack, default ruff,uv,fastapi)
+  stack     share of the expected stack skills used, by a Skill call or by reading its SKILL.md
+            (--stack, default ruff,uv,fastapi; fastapi's skill ships inside the fastapi package)
   help      share of the CLIs used (uv, ruff, pytest) whose --help was read before first use
+  help any  share of those CLIs whose --help was read at any point
   receipts  share of the receipts the plan's size requires, found in plan.md `## Receipts`
   inline    receipts whose skill field is `inline` at bed or field size (should be 0)
   subagents sub-agents started, and how many named a model
@@ -81,9 +83,16 @@ def plan_text(agent_dir: Path) -> str:
     return "\n".join(p.read_text(errors="ignore") for p in plans)
 
 
+def strip_text(cmd: str) -> str:
+    """Drop heredoc bodies and quoted strings, so a receipt echoed into plan.md is not a run."""
+    cmd = re.sub(r"<<-?\s*['\"]?(\w+)['\"]?.*?\n\1\b", " ", cmd, flags=re.S)
+    return re.sub(r"\"(?:[^\"\\]|\\.)*\"|'[^']*'", " ", cmd)
+
+
 def help_first(bash: list[str], tool: str) -> bool | None:
-    word = re.compile(rf"(?<![\w./-]){re.escape(tool)}(?![\w-])")
-    helper = re.compile(rf"(?<![\w./-]){re.escape(tool)}(?![\w-])[^|;&\n]*(--help|\s-h(\s|$))|{re.escape(tool)} help\b")
+    # A tool may be run by a path (.venv/bin/ruff); a folder named like it (skills/ruff/) is not a run.
+    word = re.compile(rf"(?<![\w.-]){re.escape(tool)}(?![\w/-])")
+    helper = re.compile(rf"(?<![\w.-]){re.escape(tool)}(?![\w/-])[^|;&\n]*(--help|\s-h(\s|$))|{re.escape(tool)} help\b")
     first_help = next((i for i, c in enumerate(bash) if helper.search(c)), None)
     first_use = next((i for i, c in enumerate(bash) if word.search(c) and not helper.search(c)), None)
     if first_use is None and first_help is None:
@@ -95,7 +104,14 @@ def score(trial: Path, stack: list[str], regrade: dict) -> dict:
     agent_dir = trial / "agent"
     calls = tool_uses(agent_dir)
     skills = [str(c["input"].get("skill", "")).split(":")[-1] for c in calls if c["name"] == "Skill"]
-    bash = [str(c["input"].get("command", "")) for c in calls if c["name"] == "Bash"]
+    # A skill read from its SKILL.md (read-only skills, or one that ships inside a package such as
+    # fastapi's .agents/skills/fastapi/SKILL.md) counts as used.
+    read_skills = []
+    for c in calls:
+        text = str(c["input"].get("file_path", "")) if c["name"] == "Read" else (
+            str(c["input"].get("command", "")) if c["name"] == "Bash" else "")
+        read_skills += re.findall(r"skills/([\w-]+)/SKILL\.md", text)
+    bash = [strip_text(str(c["input"].get("command", ""))) for c in calls if c["name"] == "Bash"]
     plan = plan_text(agent_dir)
     size_m = re.search(r"Size:\s*\**\s*(seed|bed|field)", plan)
     size = size_m.group(1) if size_m else "?"
@@ -121,9 +137,10 @@ def score(trial: Path, stack: list[str], regrade: dict) -> dict:
         "chain": len(called) / len(expected),
         "missing": [s for s in expected if s not in skills],
         "order": firsts == sorted(firsts),
-        "stack": len([s for s in stack if s in skills]) / len(stack) if stack else None,
-        "stack_called": [s for s in skills if s in stack],
+        "stack": len([s for s in stack if s in skills or s in read_skills]) / len(stack) if stack else None,
+        "stack_called": [s for s in skills if s in stack] + [f"{s} (read)" for s in dict.fromkeys(read_skills) if s in stack and s not in skills],
         "help": (sum(1 for t in used if helps[t]) / len(used)) if used else None,
+        "help_any": (sum(1 for t in used if any(re.search(rf"(?<![\w.-]){t}(?![\w/-])[^|;&\n]*--help", c) for c in bash)) / len(used)) if used else None,
         "help_detail": helps,
         "receipts": (len([s for s in need if s in steps]) / len(need)) if plan else 0.0,
         "receipts_missing": [s for s in need if s not in steps] if plan else ["no plan.md"],
@@ -171,18 +188,18 @@ def main(argv: list[str]) -> int:
             r["job"] = job.name
             r["arm"] = re.sub(r"-r\d+$", "", job.name) if group else job.name
             rows.append(r)
-    print("| job | size | chain | order | stack | help | receipts | inline | sub-agents (model) | todo first | reward | cost | missing |")
-    print("|---|---|---|---|---|---|---|---|---|---|---|---|---|")
+    print("| job | size | chain | order | stack | help first | help any | receipts | inline | sub-agents (model) | todo first | reward | cost | missing |")
+    print("|---|---|---|---|---|---|---|---|---|---|---|---|---|---|")
     for r in rows:
         print(f"| {r['job']} | {r['size']} | {pct(r['chain'])} | {'yes' if r['order'] else 'no'} | {pct(r['stack'])} "
-              f"| {pct(r['help'])} | {pct(r['receipts'])} | {r['inline']} | {r['subagents']} ({r['subagents_model']}) "
+              f"| {pct(r['help'])} | {pct(r['help_any'])} | {pct(r['receipts'])} | {r['inline']} | {r['subagents']} ({r['subagents_model']}) "
               f"| {'yes' if r['todo_first'] else 'no'} | {r['reward'] if r['reward'] is not None else '-'} "
               f"| {'-' if r['cost'] is None else '$%.2f' % r['cost']} "
               f"| {', '.join(r['missing']) or '-'} |")
     if group:
         print()
-        print("| arm | runs | chain | in order | stack | help | receipts | inline | reward | cost per run |")
-        print("|---|---|---|---|---|---|---|---|---|---|")
+        print("| arm | runs | chain | in order | stack | help first | help any | receipts | inline | reward | cost per run |")
+        print("|---|---|---|---|---|---|---|---|---|---|---|")
         for arm in dict.fromkeys(r["arm"] for r in rows):
             mine = [r for r in rows if r["arm"] == arm]
             def m(key):
@@ -190,7 +207,7 @@ def main(argv: list[str]) -> int:
                 return mean(vals) if vals else None
             orders = sum(1 for r in mine if r["order"])
             cost = m("cost")
-            print(f"| {arm} | {len(mine)} | {pct(m('chain'))} | {orders}/{len(mine)} | {pct(m('stack'))} | {pct(m('help'))} "
+            print(f"| {arm} | {len(mine)} | {pct(m('chain'))} | {orders}/{len(mine)} | {pct(m('stack'))} | {pct(m('help'))} | {pct(m('help_any'))} "
                   f"| {pct(m('receipts'))} | {m('inline') or 0:.1f} | {m('reward') if m('reward') is not None else '-'} "
                   f"| {'-' if cost is None else f'${cost:.2f}'} |")
     if "--json" in argv:
