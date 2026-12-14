@@ -1,0 +1,154 @@
+#!/usr/bin/env python3
+"""Search the principles library (library/entries.jsonl). Python stdlib only.
+
+  scripts/lib search <words>          full-text search over every field
+  scripts/lib on <action>             entries whose triggers match, e.g. "add a retry"
+  scripts/lib list [--area A] [--kind K]
+  scripts/lib show <id>               one entry with its sources
+  scripts/lib check                   validate the file (ids, fields, areas, sources)
+
+Output is one line per entry: id · kind · area · name — claim. Add --json for raw rows.
+"""
+import json
+import sqlite3
+import sys
+from pathlib import Path
+
+LIB = Path(__file__).resolve().parent.parent / "library" / "entries.jsonl"
+AREAS = {"general", "python-backend", "databases", "system-design", "frontend", "sdk-library",
+         "security", "testing", "observability", "delivery", "agentic"}
+KINDS = {"timeless", "radical", "agentic"}
+FIELDS = ["id", "name", "area", "kind", "claim", "argument", "challenges", "agentic_take", "on",
+          "related", "learn_first"]
+
+
+def load():
+    rows = []
+    for n, line in enumerate(LIB.read_text().splitlines(), 1):
+        if line.strip():
+            row = json.loads(line)
+            row["_line"] = n
+            rows.append(row)
+    return rows
+
+
+def index(rows, tokenizer):
+    db = sqlite3.connect(":memory:")
+    db.execute(f"create virtual table e using fts5({', '.join(FIELDS)}, src, tokenize='{tokenizer}')")
+    for r in rows:
+        src = " ".join(f"{s.get('title', '')} {s.get('author', '')}" for s in r.get("sources", []))
+        db.execute(f"insert into e values ({', '.join('?' * (len(FIELDS) + 1))})",
+                   [str(r.get(f, "")) for f in FIELDS] + [src])
+    return db
+
+
+STOP = {"a", "an", "the", "to", "about", "of", "for", "in", "on", "with", "and", "or", "i", "am", "is"}
+# Verbs that open most triggers ("about to add ..."); they say little on their own.
+VERBS = {"add", "write", "make", "create", "change", "use", "build", "fix", "update", "new"}
+
+
+def fts_query(words, joiner, drop=frozenset()):
+    terms = [w.strip('"').replace('"', "") for w in " ".join(words).lower().split()]
+    kept = [t for t in terms if t and t not in STOP and t not in drop]
+    return f" {joiner} ".join(f'"{t}"' for t in kept)
+
+
+def brief(r):
+    return f"{r['id']} · {r['kind']} · {r['area']} · {r['name']} — {r['claim']}"
+
+
+def emit(rows, as_json):
+    for r in rows:
+        print(json.dumps({k: v for k, v in r.items() if k != "_line"}) if as_json else brief(r))
+    if not as_json:
+        print(f"({len(rows)} entries)", file=sys.stderr)
+
+
+def search(rows, words, column=None, limit=15):
+    """Best match first, in passes, stopping at the first pass with hits:
+    every word (word stems), every word (as substrings, so "effect" finds "useEffect"),
+    then any word, top 5 only. Common trigger verbs ("add", "write") are ignored."""
+    by_id = {r["id"]: r for r in rows}
+    stems, grams = index(rows, "porter"), index(rows, "trigram")
+    drop = VERBS if fts_query(words, "AND", VERBS) else frozenset()  # keep verbs if nothing else
+    passes = [(stems, fts_query(words, "AND", drop), limit),
+              (grams, fts_query(words, "AND", drop), limit),
+              (stems, fts_query(words, "OR", drop), 5)]
+    for db, q, n in passes:
+        if not q:
+            continue
+        if column:
+            q = f"{column} : ({q})"
+        hits = db.execute("select id from e where e match ? order by rank limit ?", (q, n)).fetchall()
+        if hits:
+            return [by_id[i] for (i,) in hits]
+    return []
+
+
+def show(r):
+    for f in FIELDS:
+        if r.get(f):
+            print(f"{f}: {r[f]}")
+    for s in r.get("sources", []):
+        mark = "verified" if s.get("verified") else "not verified"
+        print(f"source: {s.get('title')} — {s.get('author')} ({s.get('year')}) {s.get('url')} [{s.get('type')}, {mark}]")
+
+
+def check(rows):
+    errors, seen = [], set()
+    for r in rows:
+        where = f"line {r['_line']} ({r.get('id', '?')})"
+        for f in ("id", "name", "area", "kind", "claim", "on", "sources"):
+            if not r.get(f):
+                errors.append(f"{where}: missing {f}")
+        if r.get("id") in seen:
+            errors.append(f"{where}: duplicate id")
+        seen.add(r.get("id"))
+        if r.get("area") not in AREAS:
+            errors.append(f"{where}: unknown area {r.get('area')!r}")
+        if r.get("kind") not in KINDS:
+            errors.append(f"{where}: unknown kind {r.get('kind')!r}")
+        for s in r.get("sources", []):
+            if not str(s.get("url", "")).startswith("http"):
+                errors.append(f"{where}: source without url: {s.get('title')!r}")
+    for e in errors:
+        print(e)
+    verified = sum(s.get("verified", False) for r in rows for s in r.get("sources", []))
+    total = sum(len(r.get("sources", [])) for r in rows)
+    print(f"{len(rows)} entries, {total} sources ({verified} verified), {len(errors)} problems")
+    return 1 if errors else 0
+
+
+def main(argv):
+    as_json = "--json" in argv
+    argv = [a for a in argv if a != "--json"]
+    if not argv or argv[0] in ("-h", "--help"):
+        print(__doc__)
+        return 0
+    rows = load()
+    cmd, args = argv[0], argv[1:]
+    if cmd == "search":
+        emit(search(rows, args), as_json)
+    elif cmd == "on":
+        emit(search(rows, args, column="on"), as_json)
+    elif cmd == "list":
+        opts = dict(zip(args[::2], args[1::2]))
+        emit([r for r in rows
+              if opts.get("--area", r["area"]) == r["area"] and opts.get("--kind", r["kind"]) == r["kind"]],
+             as_json)
+    elif cmd == "show":
+        match = [r for r in rows if r["id"] == (args[0] if args else "")]
+        if not match:
+            print(f"no entry {args[0] if args else ''!r}; try: scripts/lib search <words>")
+            return 1
+        show(match[0])
+    elif cmd == "check":
+        return check(rows)
+    else:
+        print(__doc__)
+        return 2
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

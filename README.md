@@ -63,6 +63,7 @@ skills/        our skills
 output-styles/ how replies are written (always on, not a skill; SETUP.md §5 links it)
 vendor.lock    every vendor skill: repo, commit, path, licence, linked?, why
 scripts/sync   download vendor skills at those commits and link everything
+library/       principles library: timeless, radical and agentic entries with sources (scripts/lib searches it)
 vendor-extend/ add-ons appended to a vendor skill at sync (babysit-pr: self review)
 skills/send-it/references/tiers.yaml  the one file that names models: preferred model + effort per tier
 ```
