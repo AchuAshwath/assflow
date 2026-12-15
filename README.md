@@ -1,17 +1,43 @@
 # assflow
 
-A small set of agent skills that takes a task from "here is the problem" to a pull request that is
-proven, reviewed and watched until it is ready — built mostly from the best skills other people wrote.
+A small set of agent skills that takes a task from "here is the problem" to a pull request you can
+decide on in a minute, or to merged.
 
+| You say | What happens |
+|---|---|
+| `prep this` | It gets ready, shows you what it found and recommends, and waits for your go |
+| `send it: fix the discount rounding on /orders` | The same without the stop, all the way to an open pull request |
+| `/full-send` | `send it`, and it merges too, if the repo allows it and it is safe |
+
+```mermaid
+flowchart LR
+    P[prep<br/>understand, make a tool<br/>that shows the truth] --> B[build<br/>small steps,<br/>the tool leads] --> V[verify<br/>use it, try to<br/>prove it wrong] --> R[pr<br/>pictures first,<br/>honest about risk] --> W[babysit-pr<br/>checks and<br/>comments] --> M{{merge<br/>yours, or full-send}}
+    B -. a belief was wrong .-> P
+    V -. found something .-> B
 ```
-send it: fix the discount rounding on /orders
-   │
-   ├─ prep ──── till → soil-test → plot          plan.md (facts checked, plan attacked)
-   ├─ cultivate ─ all tests red → code green → wrong versions → verification-before-completion
-   │              → one code-review (spec + security in its brief) → pr
-   ├─ babysit-pr  CI, review bots, comments
-   └─ gate        receipts fresh · checks green · findings answered · mergeable → report
-```
+
+## The idea: the engineer is the gardener
+
+Writing code is cheap now. What is still scarce is judgement: which questions to ask before saying
+"done", and what the agent has in mind when it decides. So the engineer is the gardener, and the
+skills are the gardener's experience, written once.
+
+| In the garden | Skill | What it reminds the agent of |
+|---|---|---|
+| Know the ground and bring the right tools | `prep` | Question the request, follow the effects, have a program that shows where things break |
+| Plant a little at a time | `build` | Let that program lead, add as little as you can, ask the right question for what you touch |
+| Walk the garden and look | `verify` | Passing tests are where it starts; use the thing and try to prove it wrong |
+| Show the gardener | `pr` | A reviewer has one minute; let them see it, and be straight about the risk |
+| Tend it until it takes | `babysit-pr` | Checks, comments and conflicts, until it is ready |
+
+### How a skill is written
+
+A skill is a friend who reminds you, not a manual that instructs you.
+
+- **Say only what the model can't know or tends to forget.** It knows how to write code. Leave the how to it.
+- **Plain words that hold in any repo.** No evidence, history, issue numbers or samples from one repo. Those go in the changelog and the pull request.
+- **Open another skill only when stuck.** `build` names the skills on the shelf beside the question they help with.
+- **Every skill knows where it sits**, and ends by saying where to go next.
 
 ## Install
 
@@ -24,53 +50,24 @@ harness's skills folder. Update = `git pull && scripts/sync`.
 
 ## How it is built
 
-Three kinds of skill:
-
 | Kind | What it is | Examples |
 |---|---|---|
-| **vendor** | A great author already wrote the method. Used as-is, under its original name, pinned in `vendor.lock`. Never copied. An **add-on** in `vendor-extend/<name>/` is appended at sync, under `## In assflow`; delete the folder to drop it. | `tdd` (Matt Pocock), `babysit-pr` (Theo), `verification-before-completion` (superpowers) |
-| **glue** | Our order of steps. One named skill per step, no method inside. | `send-it`, `full-send`, `prep`, `cultivate` |
-| **ours** | Nothing out there does it, so we wrote it, borrowing with credit. | `till`, `soil-test`, `plot`, `pr` |
-
-Rules that came from evidence (see `CHANGELOG.md`):
-1. **A step is its own skill call, and leaves an artifact the next step needs.** An inline summary of a child skill gets followed instead of the skill.
-2. **Every step writes a receipt** to plan.md (`step · skill · command · result · SHA`). The gate reads receipts. No receipt, not done.
-3. **A brief to a child thread carries facts, never steps.** A step list in a brief replaces the skill.
-4. **A variant is the base plus overrides.** `full-send` = "read send-it and follow it" + the merge.
-5. **Small skills** (aim ≤ 120 lines), detail in `references/`, and every skill ends with an
-   `## In assflow` footer that matches the map below.
-
-## Map
-
-| Skill | Called by | Uses |
-|---|---|---|
-| send-it | human, full-send | prep, cultivate, babysit-pr |
-| full-send | human | send-it |
-| prep | human, send-it | till, soil-test, plot, diagnosing-bugs, systematic-debugging, grilling, how, why |
-| till | prep, human | none |
-| soil-test | prep, plot, human | none |
-| plot | prep, human | soil-test, api-and-interface-design, deprecation-and-migration, threat-model |
-| cultivate | send-it, human | prep, using-git-worktrees, stack skills (skill map), tdd, property-based-testing, verification-before-completion, code-review, interface-review, pr, receiving-code-review, correct |
-| pr | cultivate, human | leaving-pr-comments |
-
-Which vendor skill serves which step, and the stack shelf with the signal that makes cultivate call each one:
-`skills/cultivate/references/skill-map.md`. Where each comes from: `vendor.lock`.
-
-## Repo
+| **ours** | Short readings, in `skills/` | `prep`, `build`, `verify`, `pr`, `send-it`, `full-send` |
+| **vendor** | A great author already wrote the method. Used as it is, under its own name, pinned in `vendor.lock`, never copied. An add-on in `vendor-extend/<name>/` is appended at sync. | `babysit-pr` (Theo), `diagnosing-bugs` (Matt Pocock), `frontend-design` (Anthropic) |
 
 ```
-skills/        our skills
-output-styles/ how replies are written (always on, not a skill; SETUP.md §5 links it)
-vendor.lock    every vendor skill: repo, commit, path, licence, linked?, why
-scripts/sync   download vendor skills at those commits and link everything
-vendor-extend/ add-ons appended to a vendor skill at sync (babysit-pr: self review)
-skills/send-it/references/tiers.yaml  the one file that names models: preferred model + effort per tier
+skills/         our skills
+output-styles/  how replies are written (always on, not a skill; SETUP.md §4 links it)
+vendor.lock     every vendor skill: repo, commit, path, licence, linked?, why
+vendor-extend/  add-ons appended to a vendor skill at sync (babysit-pr: self review)
+scripts/sync    fetch vendor skills at those commits and link everything
+scripts/flow    check that the skills hold together, or trace the path an agent took through them
 ```
 
 ## Improving it
 
-One change per skill per PR, backed by evidence from real threads: which step got skipped, and why.
-Add a CHANGELOG line with what you expect to change. See `CONTRIBUTING.md`.
+Use it on real work. When a skill was wrong, or one was missing, the agent tells you at the end.
+Change the words, see whether it helps, and add a CHANGELOG line. See `CONTRIBUTING.md`.
 
 ## Credits
 

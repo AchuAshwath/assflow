@@ -4,7 +4,7 @@ Every change goes through a pull request. Never push to `main`.
 
 1. Branch from fresh `main`: `git fetch origin && git switch -c <type>/<slug> origin/main`.
 2. Change one skill per PR, backed by evidence from a real thread.
-3. Keep each skill's `## In assflow` footer and the README map in step.
+3. Keep its "Where to go next" and the README in step, and run `scripts/flow check`.
 4. Add a CHANGELOG line: what changed, why, and the number you expect to move.
 5. Open the PR with the `pr` skill. Merge when checks pass.
 

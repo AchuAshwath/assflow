@@ -1,37 +1,19 @@
 ---
 name: full-send
-description: Use when the user types "/full-send" or says "full send".
+description: Use when the user types "/full-send" or says "full send". Takes one task all the way to merged without stopping.
 disable-model-invocation: true
 ---
 
-# full-send
+# Full send
 
-The human typed `/full-send`. Based on Theo's tstack `full-send`.
+This is `send-it`, and the merge is yours too. Nobody may look at this before it is live, so you are the last one who can say no. Be as bold as ever about the goal, and stricter about the proof.
 
-Read `../send-it/SKILL.md` and follow all of it — steps, receipts, permission, asking — with `Run: full-send`. The overrides below win.
+**Check that you may merge.** Do it before any work. Read what the repo says about merging and what its rules allow. If someone else has to approve or merge, or you can't tell, do everything except the merge and say why.
 
-## 1. Is merging yours? (before any work)
+**Go all the way.** Call the `send-it` skill and follow where it leads, until the pull request is open and its checks and comments are settled.
 
-Check, and treat an error (403 / 404) as "unknown", not "allowed":
-- the repo's AGENTS.md / CLAUDE.md, CONTRIBUTING, memory notes;
-- `gh api repos/<owner>/<repo>/rules/branches/<base>` and `.../branches/<base>/protection`;
-- `gh repo view --json viewerPermission`.
+**Merge only what you would defend.** The checks pass on the latest base branch, every comment has an answer, nobody is asking for changes, and what is still unproven would do little harm. If it can't be undone once it is live, leave the button to the human. Merge the way this repo merges, and never go around a rule to get there.
 
-Any source says someone else merges, a human review you cannot give is required, or "we never merge" → run send-it exactly as written and say in the report why you did not merge.
+**See it land.** Merged is not the same as working. Watch what runs after the merge and look at the result where people will use it. If it broke something, say so at once and open the revert.
 
-## 2. Gate, plus one
-
-send-it's gate, plus: no human review requests changes. Keep the PR watched until it merges.
-
-## 3. Merge
-
-- Use the merge method the repo uses (allowed methods, recent merged PRs). With a merge queue or auto-merge, stay until GitHub reports merged.
-- Right before merging: `git fetch` and check again. Never merge when BEHIND or DIRTY.
-- Never `--admin`, never bypass branch protection, never push to the base branch.
-- After: stop watching, add receipt `merge`, report the PR link, merge commit, receipts and every assumption.
-
-Cannot pass the gate and cannot fix it → ask (send-it "Asking") and leave the PR open.
-
-## In assflow
-
-Called by: human · Uses: send-it · Next: report merged (or why not); nothing after.
+Then tell the human what is live now, how you know, the choices you made for them, and how to undo it.

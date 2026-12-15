@@ -18,4 +18,5 @@ what every agent on this machine runs.
    ```
    Then tell the human the new `main` SHA. If the checkout has uncommitted changes, stop and ask.
 4. A PR that changes `vendor.lock` needs the `scripts/sync` step above, or the old vendor version stays linked.
-5. One skill per PR; keep each skill's `## In assflow` footer and the README map in step.
+5. One skill per PR. Keep its "Where to go next" and the README in step, and run `scripts/flow check`.
+6. This repo is public. No client names, client code or private repo details in any file or commit.
