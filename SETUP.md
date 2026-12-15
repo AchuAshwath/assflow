@@ -29,7 +29,7 @@ If the harness already has real folders with our names (an older install copied 
 and lists them. With the human's OK, for each one:
 1. Check nothing is using it right now (another thread running `send-it` reads these files).
 2. Move it aside, never delete: `mv ~/.claude/skills/<name> ~/.claude/skills-backup-<date>/`.
-3. Old names that assflow replaced: `assflow` → `cultivate`. Move the old folder aside the same way.
+3. Old names that assflow replaced: `assflow` and `cultivate` → `build`; `till`, `soil-test` and `plot` → `prep`. Move an old folder aside the same way.
 4. Re-run sync until it exits 0.
 
 ## 3. Context budget (Claude Code)
@@ -44,22 +44,9 @@ it to `skillOverrides` in `~/.claude/settings.json`:
 
 Merge with what is there; never remove other keys. Show the diff before you write.
 
-## 4. Harness tools
+If your harness has no Skill tool, "call the `X` skill" means read `<your skills folder>/X/SKILL.md` and follow it.
 
-Our skills name harness tools only in `skills/*/references/harness-*.md`. Read the file for your
-harness. If none exists, tell the human which tools you use to wait on a PR and to ask a blocking question.
-
-If your harness has no Skill tool: "Use the `X` skill" means read `<your skills folder>/X/SKILL.md`
-and follow it. (Do not use `../X` from inside a linked folder: links resolve to the vendor repo.)
-
-## 4b. Model tiers
-
-`skills/send-it/references/tiers.yaml` names the preferred model and effort for each tier
-(frontier, everyday, flash). Skills name only the tier. List the models your harness offers. If one
-in the file is missing, ask the human which model they prefer for that tier, and write their answer
-into the file (a PR, like any other change). Do not pick for them during setup.
-
-## 5. Output style
+## 4. Output style
 
 `output-styles/ashwath.md` is how the human wants every reply written. It is not a skill: it must be
 always on. Link it where your harness reads always-on instructions:
@@ -73,7 +60,7 @@ always on. Link it where your harness reads always-on instructions:
 
 If a real file is already at the target, move it aside (`<name>.bak-<date>`), never delete it.
 
-## 6. Report
+## 5. Report
 
 Run `<repo>/scripts/sync --status` and show the human a table: skill · where linked · ok/collision.
 Add one row for the output style: where it is linked, or "pasted".

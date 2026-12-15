@@ -1,0 +1,181 @@
+#!/usr/bin/env python3
+"""See whether the skills hold together, and the path an agent really took through them. Stdlib only.
+
+  scripts/flow check [skills dir]         every name, route and library entry exists and can be reached
+  scripts/flow trace <session.jsonl>...   skills, routes and library lookups in order, against the first edit
+
+Exit: 0 fine · 1 something is broken · 2 could not run.
+"""
+import json
+import os
+import re
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+INSTALLED = Path(os.environ.get("SKILLS_HOME", Path.home() / ".claude" / "skills"))
+ENTRY = {"prep", "send-it", "full-send"}  # the words the human says
+
+
+def die(msg):
+    print(f"could not run: {msg}", file=sys.stderr)
+    sys.exit(2)
+
+
+def front(path):
+    t = path.read_text()
+    m = re.match(r"---\n(.*?)\n---\n(.*)", t, re.S)
+    return (m[1], m[2]) if m else ("", t)
+
+
+def library():
+    f = ROOT / "library" / "entries.jsonl"
+    if not f.exists():
+        return None
+    rows = [json.loads(x) for x in f.read_text().splitlines() if x.strip()]
+    return {r["id"] for r in rows}
+
+
+def check(base):
+    skills = {p.parent.name: p for p in sorted(base.glob("*/SKILL.md"))}
+    if not skills:
+        die(f"no skills in {base}")
+    bad, links, ids = [], {}, library()
+    for name, path in skills.items():
+        head, _ = front(path)
+        if f"name: {name}" not in head or "description:" not in head:
+            bad.append(f"{name}: front matter needs its name and a description")
+        files = [path, *sorted(path.parent.glob("routes/*.md"))]
+        named = set(re.findall(r"`(routes/[\w-]+\.md)`", path.read_text()))
+        have = {f"routes/{f.name}" for f in files[1:]}
+        bad += [f"{name}: names {r}, which does not exist" for r in sorted(named - have)]
+        bad += [f"{name}: {r} exists but nothing leads to it" for r in sorted(have - named)]
+        links[name] = set()
+        for f in files:
+            where = f"{name}/{f.name}"
+            text = front(f)[1]
+            for s in set(re.findall(r"`([a-z][a-z0-9]*(?:-[a-z0-9]+)*)`", text)):
+                if s in skills:
+                    links[name].add(s)
+                    continue
+                other = INSTALLED / s / "SKILL.md"
+                if not other.exists():
+                    bad.append(f"{where}: names `{s}`, which is not an installed skill")
+                elif "disable-model-invocation: true" in front(other)[0]:
+                    bad.append(f"{where}: names `{s}`, which an agent is not allowed to call")
+            for i in set(re.findall(r"scripts/lib show ([\w-]+)", text)):
+                if ids is None:
+                    bad.append(f"{where}: the library is not in this checkout, so `{i}` cannot be shown")
+                elif i not in ids:
+                    bad.append(f"{where}: library entry {i} does not exist")
+            if f != path and "Build" not in text.splitlines()[-1]:
+                bad.append(f"{where}: does not say where to go back to")
+    seen, todo = set(), [s for s in ENTRY if s in skills]
+    while todo:
+        s = todo.pop()
+        if s not in seen:
+            seen.add(s)
+            todo += links[s]
+    bad += [f"{s}: nothing leads here" for s in sorted(set(skills) - seen)]
+    for b in bad:
+        print("BROKEN", b)
+    words = sum(len(p.read_text().split()) for p in base.rglob("*.md"))
+    print(f"{len(skills)} skills, {sum(1 for _ in base.glob('*/routes/*.md'))} routes, {words} words, {len(bad)} broken")
+    return 1 if bad else 0
+
+
+CODE = re.compile(r"\.(py|ts|tsx|js|jsx|sql|go|rs|java|rb|css|html|vue|svelte)\b")
+WRITES = re.compile(r"(^|[\s;&|])(cat|tee)\b[^|;]*>{1,2}\s*\S+|sed -i|write_text\(|open\([^)]*['\"][wa]['\"]|git apply|apply_patch")
+
+
+KINDS = {p.stem for p in ROOT.glob("**/build/routes/*.md")}  # empty when the skills have no routes
+
+
+def opened(s):
+    """Routes a command reads: by path, from inside the folder, or all of them at once."""
+    if "routes" not in s:
+        return []
+    if re.search(r"routes/\*", s):
+        return ["ALL of them"]
+    inside = re.search(r"routes/?[\"']?\s*(?:&&|;|\n)", s)
+    names = re.findall(r"([\w-]+)\.md", s[inside.end():] if inside else s)
+    braces = re.findall(r"routes/\{([^}]*)\}", s)
+    names += [x.strip() for b in braces for x in b.split(",")]
+    names += re.findall(r"routes/([\w-]+)\*", s)
+    for var, values in re.findall(r"for (\w+) in ([^;\n]+)[;\n]", s):
+        if re.search(r"routes/[\"']?\$\{?" + var + r"\b", s):
+            names += values.split()
+    return [x for x in dict.fromkeys(names) if x in KINDS]
+
+
+def trace(path):
+    if not Path(path).exists():
+        die(f"{path} not found")
+    n, steps, first_edit, routes, skills = 0, [], None, [], []
+    for line in open(path, errors="ignore"):
+        try:
+            d = json.loads(line)
+        except ValueError:
+            continue
+        if d.get("type") != "assistant":
+            continue
+        for c in (d.get("message") or {}).get("content") or []:
+            if not isinstance(c, dict) or c.get("type") != "tool_use":
+                continue
+            n += 1
+            i = c.get("input") or {}
+            s = i.get("command") or i.get("file_path") or ""
+            if c["name"] == "Skill":
+                skills.append(i.get("skill", "").split(":")[-1])
+                steps.append((n, "skill", skills[-1]))
+            for r in opened(s):
+                routes.append((n, r))
+                steps.append((n, "route", r))
+            for k in re.findall(r"skills/([\w-]+)/SKILL\.md", s) if re.search(r"\b(cat|head|sed|tail)\b", s) or c["name"] == "Read" else []:
+                if k not in skills:
+                    steps.append((n, "read", f"{k} (opened as a file, not called)"))
+            for q in re.findall(r"scripts/lib\s+(\w+\s+[^\n;|&]{0,60})", s):
+                steps.append((n, "library", q.strip()))
+            if c["name"] in ("Agent", "Task"):
+                steps.append((n, "helper", f"{i.get('model', 'same model')}: {i.get('description', '')}"))
+            wrote = c["name"] in ("Edit", "Write", "NotebookEdit") or (c["name"] == "Bash" and WRITES.search(s))
+            if wrote and CODE.search(s):
+                kind = "code"
+                f = re.findall(r"[\w./-]+\.(?:py|ts|tsx|js|jsx|sql|go|rs|java|rb|css|html|vue|svelte)\b", s)
+                if first_edit is None:
+                    first_edit = n
+                steps.append((n, kind, Path(f[0]).name if f else ""))
+            if re.search(r"git (-\S+ \S+ )*commit\b", s):
+                steps.append((n, "commit", ""))
+    if not n:
+        die(f"{path} has no tool calls")
+    last = None
+    for k, kind, what in steps:
+        if (kind, what) != last:
+            print(f"{k:>4}  {kind:<8} {what}")
+        last = (kind, what)
+    bad = []
+    if any(r == "ALL of them" for _, r in routes):
+        bad.append("opened every route instead of the ones the work touches")
+    if "build" in skills:
+        at = next(k for k, kind, what in steps if kind == "skill" and what == "build")
+        after = [k for k, kind, _ in steps if kind == "code" and k > at]
+        if KINDS and after and not any(k <= after[0] for k, _ in routes):
+            bad.append(f"wrote code at step {after[0]} before reading any route")
+        if "verify" not in skills:
+            bad.append("stopped after build; verify was never called")
+    elif first_edit and ENTRY & set(skills):
+        bad.append("build was never called")
+    for b in bad:
+        print("BROKE", b)
+    print(f"{n} steps · skills: {' > '.join(skills) or 'none'} · routes: {', '.join(dict.fromkeys(r for _, r in routes)) or 'none'}")
+    return 1 if bad else 0
+
+
+if __name__ == "__main__":
+    a = sys.argv[1:]
+    if a[:1] == ["check"]:
+        sys.exit(check(Path(a[1]) if len(a) > 1 else ROOT / "skills"))
+    if a[:1] == ["trace"] and len(a) > 1:
+        sys.exit(max(trace(p) for p in a[1:]))
+    die(__doc__)
