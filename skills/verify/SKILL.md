@@ -5,7 +5,7 @@ description: Use when build hands over work that its tool says is working, or wh
 
 # Verify
 
-Passing tests are where this starts. They answer the questions the builder thought to ask. Find the best way to see the truth, then look.
+Passing tests are where this starts. They answer the questions the builder thought to ask. What is already proven stays proven, so spend yourself on what isn't. Find the best way to see the truth, then look.
 
 **Read what was promised.** Open the plan and the request before the code. What was the goal? Check what they believed against the real thing, because a wrong belief passes every test built on it. What their tool can't see is where you start, not what you skip. Write down what must be true if this is done, then try to prove each one false.
 

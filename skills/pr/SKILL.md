@@ -34,6 +34,9 @@ What you could not check, what you left out, and the choice to think hardest abo
 
 ## Checked
 Each command you ran, and its real result.
+
+## Along the way
+What this work taught you about working here: what made it harder than it should be, and what would make the next task better.
 ```
 
 ## Before and after
@@ -69,4 +72,4 @@ Open it ready for review, not as a draft. Add the "self-review" label if the rep
 
 Give the human the link, what changed, what needs their decision, and what you noted along the way. Merging is theirs, unless `full-send` started this. If `send-it` or `full-send` did, call the `babysit-pr` skill. If writing it shows you a problem in the change, fix it and call `verify` again; don't list it as known.
 
-**For that last part, look back over the whole run,** with your notes in `plan.md`. What slowed you down? What looked wrong nearby, or is part of something bigger than this task? Which skill was wrong or missing? Name the one or two that matter most, what each costs, and the fix you suggest. Offer to do each one separately. If there is nothing, say nothing. When `babysit-pr` comes next, save this for your last message.
+**Give back what you learned.** Look back over the whole run, with your notes in `plan.md`. What slowed you down, and what would you do differently? What looked wrong nearby, or is part of something bigger than this task? Which skill was wrong or missing? Only you saw it, and it can make every task after this one better, so put it in the pull request, where it lasts, written for anyone who can read this repo. Then tell the human the one or two that matter most, what each costs, and the fix you suggest. Offer to do each one separately. If there is nothing, say nothing. When `babysit-pr` comes next, save this for your last message.

@@ -15,7 +15,7 @@ A short reading before you start. It says what to keep in mind; how you do it is
 
 **Aim high.** Picture the best result, not the first acceptable one. A bold goal leads to better answers than a safe one. Be bold about the result and modest about the amount of code.
 
-**Start from what exists.** Look for the tools, patterns and names already there before making your own. Where nothing fits, propose something, because whatever you leave behind will be copied.
+**Start from what exists.** The request won't tell you everything this place already expects. Whatever is most like your change already shows it. Look for the tools, patterns and names already there, and for what earlier work here learned, before making your own. Where nothing fits, propose something, because whatever you leave behind will be copied.
 
 **Know what is around you.** This skill is one part of a set. Other skills hold ways of working for particular kinds of work. They won't come to you, so reach for them when the task touches what they cover, and tell whoever builds which ones they will need.
 
@@ -27,4 +27,4 @@ A short reading before you start. It says what to keep in mind; how you do it is
 
 **Make sure the tool can catch you.** A tool that has never found a problem has not earned your trust. Point it at things as they are today, and at something you know is broken. Give it the situations most likely to hurt, thinking of everyone and everything the change will meet. When it would catch you being wrong, you are ready to build. Anything it can't see is still unproven, so say so early.
 
-**Then hand over.** Show the goal, the effects, the tool and what it says today, and what you recommend. Wait for a go, then call the `build` skill. If `send-it` called you, follow your own recommendations and call `build` now. Always leave a one-screen `plan.md` outside the commit: the goal, what you believe, the tool and what it can't see, and whatever was expensive to work out. Whoever builds and whoever verifies will start from it.
+**Then hand over.** Show the goal, the effects, the tool and what it says today, and what you recommend. Wait for a go, then call the `build` skill. If `send-it` called you, follow your own recommendations and call `build` now. Always leave a one-screen `plan.md` outside the commit: the goal, what you believe, the tool and what it can't see, and whatever was expensive to work out. Everyone after you starts from it and adds to it, so keep it where it will outlive this session.

@@ -11,7 +11,7 @@ Prep settled what to build and how you will see it work. You know how to write i
 
 **Add as little as you can.** Is this already there? Was it asked for? Can something go now? Writing is free for you, but everyone who comes later has to read it.
 
-**Leave one of each.** One home for a value someone may want to change, one name for one thing, one way to do it. What you replaced should be gone.
+**Own what you touch.** The next one to change this starts from what you leave, and it may well be you. One home for a value someone may want to change, one name for one thing, one way to do it. Where your change meets something doubled or tangled, leave that spot simpler than you found it. What you replaced should be gone; what lies further away goes in your notes.
 
 **Lift your head.** The code in front of you starts to feel like the whole world. Each time the work moves to something new, stop and ask the question for what you are touching. When something drags, repeats, gets in your way or looks wrong nearby, put one line in `plan.md` and keep moving.
 

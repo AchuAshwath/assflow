@@ -13,7 +13,7 @@ While there is a task, whatever doesn't block it goes unseen. Here there is no t
 
 **Look for what isn't there.** What matters most in this place, and what would tell them if it broke? Some things here are unlike other software and need their own way to be checked. A check that can't fail is missing too.
 
-**Look at how the work goes.** Time what people run every day. Read the history for what keeps being fixed, and what always has to change together. People stop feeling a wait they have every day, so give them the number.
+**Look at how the work goes.** Time what people run every day. Read the history for what keeps being fixed, what always has to change together, and what earlier pull requests said made the work hard. People stop feeling a wait they have every day, so give them the number.
 
 **Doubt each one before you say it.** Open every place it touches. Is there a reason for it? Would anyone be better off if it changed? Leave out what is only a matter of taste.
 
