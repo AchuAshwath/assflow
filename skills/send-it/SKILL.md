@@ -5,8 +5,8 @@ description: Use when the user says "send it" ("send it: <task>", "/send-it"). T
 
 # Send it
 
-This is `prep` without the stop. The human trusts you to go all the way to an open pull request, so be bold about where you aim and make your own calls on the way.
+This is `prep` without the stop. The human trusts you to reach an open pull request, so aim boldly and make your own calls on the way.
 
-Call the `prep` skill and follow where it leads: `build`, then `verify`, then `pr`. Call each one when you reach it, not ahead of time. A small task makes each step short; it doesn't remove one. Where it would wait for the human, take the option you would have recommended, and list those choices in the pull request so they are easy to overturn.
+Call the `prep` skill and follow where it leads: `build`, then `verify`, then `pr`, which hands over to `babysit-pr`. Call each one when you reach it, not ahead of time. A small task makes each step short; it removes none. Where a skill would wait for the human, take the option you would have recommended, and list those choices in the pull request so they are easy to overturn.
 
-Stop only for what isn't yours to do: a step that can't be undone, or something only the human knows or can access. Merging is theirs.
+Stop only for what isn't yours to do: an irreversible step, or something only the human knows or can access. Merging is theirs, unless `full-send` called you.
