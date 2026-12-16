@@ -164,7 +164,7 @@ def trace(path):
             bad.append(f"wrote code at step {after[0]} before reading any route")
         if "verify" not in skills:
             bad.append("stopped after build; verify was never called")
-    elif first_edit and ENTRY & set(skills):
+    elif first_edit and (ENTRY - {"look-around"}) & set(skills):
         bad.append("build was never called")
     for b in bad:
         print("BROKE", b)

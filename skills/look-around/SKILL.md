@@ -5,7 +5,7 @@ description: Use when the human says "look around" ("look around this repo", "/l
 
 # Look around
 
-While there is a task, whatever doesn't block it goes unseen. Here there is no task. Look at the whole place, tell the human what they have stopped noticing, and change nothing. Running things can write files, so run them in a throwaway copy.
+While there is a task, whatever doesn't block it goes unseen. Here there is no task. Look at the whole place, tell the human what they have stopped noticing, and change nothing. Running things can write files, so run them in a throwaway copy. If a step reaches outside that copy, such as the home folder, a shared database or a deploy, read it instead of running it.
 
 **Arrive as if it were your first day.** Do what the repo tells a newcomer to do, and see where that stops being true. What did you have to work out that should have been plain?
 
