@@ -14,7 +14,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 INSTALLED = Path(os.environ.get("SKILLS_HOME", Path.home() / ".claude" / "skills"))
-ENTRY = {"prep", "send-it", "full-send"}  # the words the human says
+ENTRY = {"prep", "send-it", "full-send", "look-around"}  # the words the human says
 
 
 def die(msg):
