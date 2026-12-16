@@ -13,7 +13,7 @@ The reviewer has the change open and one minute for it. Help them decide.
 
 **Be straight about the risk.** The reviewer trusts what you admit more than what you claim.
 
-**Give back what you learned.** Look back over the whole run, with your notes in `plan.md`. What slowed you down, and what would you do differently? What looked wrong nearby, or is part of something bigger than this task? Which skill was wrong or missing? Only you saw it, and it can make every task after this one better. It goes under "Along the way", written for anyone who can read this repo.
+**Give back what you learned.** Look back over the whole run, with your notes in `plan.md`. What slowed you down, and what would you do differently? What looked wrong nearby, or is part of something bigger than this task? Which skill was wrong or missing? Only you saw it, and it can make every task after this one better. It goes under "Along the way", written for anyone who can read this repo. Security holes and private details stay out; tell the human about those directly.
 
 ## The description
 
@@ -76,4 +76,4 @@ If writing the description shows you a problem in the change, fix it and call `v
 
 Give the human the link, what changed and what needs their decision. From what you learned, tell them the one or two that matter most, what each costs and the fix you suggest, and offer to do each one separately. If there is nothing, say nothing. Merging is theirs, unless `full-send` started this.
 
-If `send-it` or `full-send` started this, call the `babysit-pr` skill, and save all of that for your last message.
+If `send-it` or `full-send` started this, don't stop there: call the `babysit-pr` skill, and save what you learned for your last message.
