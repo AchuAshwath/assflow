@@ -16,4 +16,4 @@ This is `send-it`, and the merge is yours too. Nobody may look at this before it
 
 **See it land.** Merged is not the same as working. Watch what runs after the merge and look at the result where people will use it. If it broke something, say so at once and open the revert.
 
-Then tell the human what is live now, how you know, the choices you made for them, and how to undo it.
+Then tell the human what is live now, how you know, the choices you made for them, how to undo it, and what you noted along the way.
