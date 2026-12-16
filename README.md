@@ -13,8 +13,9 @@ decide on in a minute, or to merged.
 ```mermaid
 flowchart LR
     P[prep<br/>understand, make a tool<br/>that shows the truth] --> B[build<br/>small steps,<br/>the tool leads] --> V[verify<br/>use it, try to<br/>prove it wrong] --> R[pr<br/>pictures first,<br/>honest about risk] --> W[babysit-pr<br/>checks and<br/>comments] --> M{{merge<br/>yours, or full-send}}
-    B -. a belief was wrong .-> P
+    B -. an assumption was wrong .-> P
     V -. found something .-> B
+    R -. what it learned,<br/>for the next task .-> P
 ```
 
 ## The idea: the engineer is the gardener

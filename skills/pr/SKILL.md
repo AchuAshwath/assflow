@@ -5,13 +5,15 @@ description: Use when you open a pull request, write or rewrite its title or des
 
 # PR
 
-The reviewer has the change open and one minute to give it. Help them decide.
+The reviewer has the change open and one minute for it. Help them decide.
 
 **Send only what belongs.** Start from the latest base branch. Stop anything still writing files, then read exactly what you are about to commit. If it can't be explained in a minute, split it.
 
-**Let them see it.** Someone should understand the change from the pictures alone, before reading a word. A table lists facts; it does not show how something looks or how it fits together.
+**Let them see it.** Someone should understand the change from the pictures alone, before reading a word. A table lists facts; it does not show how something looks or fits together.
 
 **Be straight about the risk.** The reviewer trusts what you admit more than what you claim.
+
+**Give back what you learned.** Look back over the whole run, with your notes in `plan.md`. What slowed you down, and what would you do differently? What looked wrong nearby, or is part of something bigger than this task? Which skill was wrong or missing? Only you saw it, and it can make every task after this one better. It goes under "Along the way", written for anyone who can read this repo. Security holes and private details stay out; tell the human about those directly.
 
 ## The description
 
@@ -22,7 +24,7 @@ If the repo sets its own headings, in a template or its `AGENTS.md`, keep them a
 What was wrong, and what is true now, for someone who was not there. Link the issue.
 
 ## Before and after
-The pictures, then the command or steps that show it again.
+The pictures, then the command or steps that reproduce it.
 
 ## Merge danger
 **Door:** two-way (a revert undoes it) or one-way, and why
@@ -34,6 +36,9 @@ What you could not check, what you left out, and the choice to think hardest abo
 
 ## Checked
 Each command you ran, and its real result.
+
+## Along the way
+What this work taught you about working here: what made it harder than it should be, and what would make the next task better.
 ```
 
 ## Before and after
@@ -67,6 +72,8 @@ Open it ready for review, not as a draft. Add the "self-review" label if the rep
 
 ## Where to go next
 
-Give the human the link, what changed, what needs their decision, and what you noted along the way. Merging is theirs, unless `full-send` started this. If `send-it` or `full-send` did, call the `babysit-pr` skill. If writing it shows you a problem in the change, fix it and call `verify` again; don't list it as known.
+If writing the description shows you a problem in the change, fix it and call `verify` again; don't list it as known.
 
-**For that last part, look back over the whole run,** with your notes in `plan.md`. What slowed you down? What looked wrong nearby, or is part of something bigger than this task? Which skill was wrong or missing? Name the one or two that matter most, what each costs, and the fix you suggest. Offer to do each one separately. If there is nothing, say nothing. When `babysit-pr` comes next, save this for your last message.
+Give the human the link, what changed and what needs their decision. From what you learned, tell them the one or two that matter most, what each costs and the fix you suggest, and offer to do each one separately. If there is nothing, say nothing. Merging is theirs, unless `full-send` started this.
+
+If `send-it` or `full-send` started this, don't stop there: call the `babysit-pr` skill, and save what you learned for your last message.
