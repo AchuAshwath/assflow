@@ -8,6 +8,7 @@ decide on in a minute, or to merged.
 | `prep this` | It gets ready, shows you what it found and recommends, and waits for your go |
 | `send it: fix the discount rounding on /orders` | The same without the stop, all the way to an open pull request |
 | `/full-send` | `send it`, and it merges too, if the repo allows it and it is safe |
+| `look around` | It looks over the whole repo with no task in hand and tells you what you have stopped noticing |
 
 ```mermaid
 flowchart LR
@@ -29,6 +30,7 @@ skills are the gardener's experience, written once.
 | Walk the garden and look | `verify` | Passing tests are where it starts; use the thing and try to prove it wrong |
 | Show the gardener | `pr` | A reviewer has one minute; let them see it, and be straight about the risk |
 | Tend it until it takes | `babysit-pr` | Checks, comments and conflicts, until it is ready |
+| Stroll through with nothing to do | `look-around` | What blocks nobody goes unseen: many names for one thing, no way to check what matters |
 
 ### How a skill is written
 
@@ -52,7 +54,7 @@ harness's skills folder. Update = `git pull && scripts/sync`.
 
 | Kind | What it is | Examples |
 |---|---|---|
-| **ours** | Short readings, in `skills/` | `prep`, `build`, `verify`, `pr`, `send-it`, `full-send` |
+| **ours** | Short readings, in `skills/` | `prep`, `build`, `verify`, `pr`, `send-it`, `full-send`, `look-around` |
 | **vendor** | A great author already wrote the method. Used as it is, under its own name, pinned in `vendor.lock`, never copied. An add-on in `vendor-extend/<name>/` is appended at sync. | `babysit-pr` (Theo), `diagnosing-bugs` (Matt Pocock), `frontend-design` (Anthropic) |
 
 ```

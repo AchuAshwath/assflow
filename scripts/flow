@@ -14,7 +14,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 INSTALLED = Path(os.environ.get("SKILLS_HOME", Path.home() / ".claude" / "skills"))
-ENTRY = {"prep", "send-it", "full-send"}  # the words the human says
+ENTRY = {"prep", "send-it", "full-send", "look-around"}  # the words the human says
 
 
 def die(msg):
@@ -164,7 +164,7 @@ def trace(path):
             bad.append(f"wrote code at step {after[0]} before reading any route")
         if "verify" not in skills:
             bad.append("stopped after build; verify was never called")
-    elif first_edit and ENTRY & set(skills):
+    elif first_edit and (ENTRY - {"look-around"}) & set(skills):
         bad.append("build was never called")
     for b in bad:
         print("BROKE", b)
