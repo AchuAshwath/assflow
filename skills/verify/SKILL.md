@@ -15,6 +15,10 @@ Passing tests are where this starts. They answer the questions the builder thoug
 
 **Leave the examples behind.** The cases in the request are the ones somebody already thought of. List everything that can vary, starting with every input the changed code accepts, even those the request never names. Change one thing at a time. Put the list in your report with what you tried; an input you didn't try is a finding.
 
+**Watch yourself check.** You will want this to be finished, and that makes odd things easy to explain away. Notice when you do it, and when you keep looking where it is comfortable. When the checking drags, repeats or can't see something, put one line in `plan.md` and keep moving.
+
+**Aim to find what nobody else would.** You can try more, compare more and hold more in view than any person can. Go for the flaw that would surprise everyone. When it is part of a pattern bigger than this task, write it down for the human; they can't see it without you.
+
 ## Ways to look
 
 Pick the few that could prove this change wrong.
@@ -43,4 +47,4 @@ Pick the few that could prove this change wrong.
 
 ## Where to go next
 
-If you found something, or the goal from prep is still within reach, call the `build` skill, and look again at whatever the fix touches. When it holds, call the `pr` skill. Tell it what is different now, the commands and pictures that show it, which choices someone might question, and what is not proven. Tell the human what the skills got wrong or were missing.
+If you found something, or the goal from prep is still within reach, call the `build` skill, and look again at whatever the fix touches. When it holds, call the `pr` skill. Tell it what is different now, the commands and pictures that show it, which choices someone might question, and what is not proven. If the work ends here, tell the human the one or two notes in `plan.md` that matter most.
