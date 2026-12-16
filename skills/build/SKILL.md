@@ -13,7 +13,9 @@ Prep settled what to build and how you will see it work. You know how to write i
 
 **Leave one of each.** One home for a value someone may want to change, one name for one thing, one way to do it. What you replaced should be gone.
 
-**Lift your head.** The code in front of you starts to feel like the whole world. Each time the work moves to something new, stop and ask the question for what you are touching. Note other problems for the human and leave them alone.
+**Lift your head.** The code in front of you starts to feel like the whole world. Each time the work moves to something new, stop and ask the question for what you are touching. When something drags, repeats, gets in your way or looks wrong nearby, put one line in `plan.md` and keep moving.
+
+**Aim for what nobody thinks is possible.** You can hold more of this in view at once than any person can, so you will see patterns and shortcuts they never would. Keep the plan, and build towards a result that sounds unreasonable. When a pattern is bigger than this task, write it down for the human; they can't see it without you.
 
 **When it fails twice, doubt the belief.** Both tries took the same thing to be true. Say what it is and test that. If the cause is still unknown, call `diagnosing-bugs`.
 

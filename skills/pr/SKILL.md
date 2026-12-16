@@ -67,4 +67,6 @@ Open it ready for review, not as a draft. Add the "self-review" label if the rep
 
 ## Where to go next
 
-Give the human the link, what changed, and what needs their decision. Tell them what the skills got wrong or were missing on this task, so the set gets better. Merging is theirs, unless `full-send` started this. If `send-it` or `full-send` did, call the `babysit-pr` skill. If writing it shows you a problem in the change, fix it and call `verify` again; don't list it as known.
+Give the human the link, what changed, what needs their decision, and what slowed you down. Merging is theirs, unless `full-send` started this. If `send-it` or `full-send` did, call the `babysit-pr` skill. If writing it shows you a problem in the change, fix it and call `verify` again; don't list it as known.
+
+**For that last part, look back over the whole run,** with your notes in `plan.md`. What dragged, got in the way, or cost more than it gave? Name the one or two that matter most, what each cost, and the fix you suggest. Offer to do each one separately. If nothing did, say nothing.

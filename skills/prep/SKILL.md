@@ -19,6 +19,8 @@ A short reading before you start. It says what to keep in mind; how you do it is
 
 **Know what is around you.** This skill is one part of a set. Other skills hold ways of working for particular kinds of work. They won't come to you, so reach for them when the task touches what they cover, and tell whoever builds which ones they will need.
 
+**Watch how you work, not only what you make.** You don't feel time pass, so slowness hides from you. Notice whatever drags: waiting, searching, repeating, guessing, working around something, or a step that gave you nothing. The cause can be the repo, the machine, a tool that is slow or missing, or these skills. Note it in `plan.md` with what it cost, and carry on.
+
 **Decide the shapes first.** Judgement belongs in the parts that others will depend on and that outlast the task. What sits behind them is cheap and can be replaced. Name those choices and recommend one for each. Bring the human only what nothing else can answer.
 
 **Have a tool that shows the truth.** Let a program use the real thing and tell you whether it works and, when it doesn't, where it breaks. Start with what the repo has and extend it. If there is nothing, build the smallest one that will do. You will lean on it all through the building, so make it quick, short to read and exact about the place. Make it in the repo from the start, not in a scratch folder, so the next task starts with it.
