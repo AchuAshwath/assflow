@@ -74,7 +74,7 @@ Change the words, see whether it helps, and add a CHANGELOG line. See `CONTRIBUT
 
 ## Credits
 
-Theo Browne (tstack: full-send, full-stop, babysit-pr, leaving-pr-comments) · Lauren Tan (pstack:
+Theo Browne (tstack: full-send, full-stop, babysit-pr, leaving-pr-comments, catch-up) · Lauren Tan (pstack:
 blast-radius, interrogate, correct, how, why) · Matt Pocock (tdd, grilling, codebase-design,
 diagnosing-bugs, code-review) · Jesse Vincent (superpowers) · Trail of Bits · Every (compound
 engineering: fresh verifier) · Addy Osmani · Anthropic · Jakub Krehel · Emil Kowalski · Vercel ·
