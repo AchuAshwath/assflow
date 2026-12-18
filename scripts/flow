@@ -3,17 +3,32 @@
 
   scripts/flow check [skills dir]         every name, route and library entry exists and can be reached
   scripts/flow trace <session.jsonl>...   skills, routes and library lookups in order, against the first edit
+  scripts/flow budget                     what each harness lists, and anything that drifted from vendor.lock
+  scripts/flow catalog <shelf dir>        print the `more-skills` skill for that shelf (sync writes it)
 
 Exit: 0 fine · 1 something is broken · 2 could not run.
 """
 import json
 import os
 import re
+import shutil
+import subprocess
 import sys
+import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-INSTALLED = Path(os.environ.get("SKILLS_HOME", Path.home() / ".claude" / "skills"))
+HOME = Path.home()
+INSTALLED = Path(os.environ.get("SKILLS_HOME", HOME / ".claude" / "skills"))
+SHELF = Path(os.environ.get("ASSFLOW_SHELF", HOME / ".agents" / "shelf"))
+VENDOR = Path(os.environ.get("ASSFLOW_VENDOR", HOME / ".agents" / "vendor"))
+TARGETS = [Path(os.path.expanduser(t)) for t in os.environ.get("ASSFLOW_TARGETS", "~/.claude/skills ~/.agents/skills").split()]
+# Folders some harness reads skills from that sync does not write: anything in them is drift.
+OTHER = [HOME / p for p in (".codex/skills", ".cursor/skills", ".grok/skills", ".gemini/config/skills",
+                            ".gemini/antigravity/skills", ".gemini/antigravity-cli/skills", ".config/opencode/skills")]
+BUILTINS = [HOME / ".cursor/skills-cursor", HOME / ".codex/skills/.system"]  # harness-owned names
+HIDE = "disable-model-invocation: true"
+NO_IMPLICIT = "allow_implicit_invocation: false"
 ENTRY = {"prep", "send-it", "full-send", "look-around"}  # the words the human says
 
 
@@ -26,6 +41,43 @@ def front(path):
     t = path.read_text()
     m = re.match(r"---\n(.*?)\n---\n(.*)", t, re.S)
     return (m[1], m[2]) if m else ("", t)
+
+
+def desc(path):
+    """The description from a SKILL.md front matter, on one line."""
+    head = front(path)[0]
+    m = re.search(r"^description:[ \t]*(.*)$", head, re.M)
+    if not m:
+        return ""
+    val, lines = m[1].strip(), []
+    if val in ("", ">", ">-", "|", "|-"):
+        for line in head[m.end():].splitlines()[1:]:
+            if line and not line[0].isspace():
+                break
+            lines.append(line.strip())
+        val = " ".join(lines)
+    return " ".join(val.split()).strip("\"'")
+
+
+def lock():
+    rows = []
+    for line in (ROOT / "vendor.lock").read_text().splitlines()[1:]:
+        c = line.split("\t")
+        if line.startswith("#") or len(c) < 7:
+            continue
+        rows.append({"as": c[0], "repo": c[1], "sub": c[3], "tier": c[5]})
+    return rows
+
+
+def catalog(shelf):
+    names = sorted(p.parent.name for p in shelf.glob("*/SKILL.md"))
+    lines = [f"- {n}: {desc(shelf / n / 'SKILL.md')[:160]} `{shelf / n / 'SKILL.md'}`" for n in names]
+    return ("---\nname: more-skills\ndescription: Skills that are not listed, for niche tools and topics: "
+            + ", ".join(names) + ". Read this when a task touches a tool, library or topic you have no "
+            "listed skill for, or when someone names a skill you do not see.\n---\n\n# More skills\n\n"
+            "Find the line that fits, read that SKILL.md with your file tool, and follow it. "
+            "This list is written by assflow's scripts/sync; edit vendor.lock, not this file.\n\n"
+            + "\n".join(lines) + "\n")
 
 
 def library():
@@ -60,7 +112,9 @@ def check(base):
                     continue
                 other = INSTALLED / s / "SKILL.md"
                 if not other.exists():
-                    bad.append(f"{where}: names `{s}`, which is not an installed skill")
+                    other = SHELF / s / "SKILL.md"
+                if not other.exists():
+                    bad.append(f"{where}: names `{s}`, which is neither installed nor on the shelf")
                 elif "disable-model-invocation: true" in front(other)[0]:
                     bad.append(f"{where}: names `{s}`, which an agent is not allowed to call")
             for i in set(re.findall(r"scripts/lib show ([\w-]+)", text)):
@@ -81,6 +135,101 @@ def check(base):
         print("BROKEN", b)
     words = sum(len(p.read_text().split()) for p in base.rglob("*.md"))
     print(f"{len(skills)} skills, {sum(1 for _ in base.glob('*/routes/*.md'))} routes, {words} words, {len(bad)} broken")
+    return 1 if bad else 0
+
+
+def codex_listing():
+    """Codex prints the exact prompt it would send, without calling a model."""
+    exe = shutil.which("codex")
+    if not exe:
+        return None
+    with tempfile.TemporaryDirectory() as d:
+        r = subprocess.run([exe, "debug", "prompt-input", "hi"], cwd=d, capture_output=True, text=True, timeout=120)
+    text = r.stdout.replace("\\n", "\n")
+    return re.findall(r"^- ([\w:.-]+): \(file:", text, re.M), text
+
+
+def budget():
+    bad, rows = [], lock()
+    own = {p.parent.name for p in (ROOT / "skills").glob("*/SKILL.md")}
+    want = own | {"more-skills"} | {r["as"] for r in rows if r["tier"] in ("auto", "human")}
+    shelf = {r["as"] for r in rows if r["tier"] == "shelf"}
+    human = {r["as"] for r in rows if r["tier"] == "human"} | {
+        n for n in own if HIDE in front(ROOT / "skills" / n / "SKILL.md")[0]}
+    bad += [f"vendor.lock: {r['as']} has tier '{r['tier']}'" for r in rows if r["tier"] not in ("auto", "human", "shelf", "off")]
+
+    git = subprocess.run(["git", "-C", str(ROOT), "rev-parse", "--path-format=absolute", "--git-common-dir"],
+                         capture_output=True, text=True).stdout.strip()
+    homes = [ROOT, VENDOR, HOME / ".agents" / "built"] + ([Path(git).parent] if git else [])  # main checkout too
+
+    ids = {(s.st_dev, s.st_ino) for s in (b.stat() for b in homes if b.exists())}
+
+    def owned(link):  # compare folders, not strings: macOS paths ignore case (~/Work is ~/work)
+        target = Path(os.path.join(link.parent, os.readlink(link)))
+        return any(p.exists() and (p.stat().st_dev, p.stat().st_ino) in ids for p in target.parents)
+
+    def scan(folder, expected):
+        for e in sorted(folder.iterdir()) if folder.is_dir() else []:
+            if e.name.startswith("."):
+                continue
+            if not e.is_symlink():
+                bad.append(f"{e}: a real folder, not made by sync (move it aside, or add a vendor.lock row)")
+            elif not owned(e):
+                bad.append(f"{e}: links to {os.readlink(e)}, not made by sync")
+            elif not e.exists():
+                bad.append(f"{e}: broken link")
+            elif e.name not in expected:
+                bad.append(f"{e}: not wanted here by vendor.lock (run scripts/sync)")
+        have = {e.name for e in folder.iterdir()} if folder.is_dir() else set()
+        bad.extend(f"{folder}/{n}: missing (run scripts/sync)" for n in sorted(expected - have))
+
+    for t in TARGETS:
+        scan(t, want)
+        listed = [e for e in sorted(t.glob("*/SKILL.md")) if HIDE not in front(e)[0]]
+        print(f"{t}: {len(listed)} listed, {sum(len(e.parent.name) + len(desc(e)) for e in listed)} chars of name + description")
+        for n in human:
+            f, y = t / n, t / n / "agents" / "openai.yaml"
+            if not f.exists():
+                continue
+            if HIDE not in front(f / "SKILL.md")[0] or not y.exists() or NO_IMPLICIT not in y.read_text():
+                bad.append(f"{f}: human skill not hidden in every harness (needs {HIDE} and agents/openai.yaml {NO_IMPLICIT})")
+        cat = t / "more-skills" / "SKILL.md"
+        if cat.exists() and cat.read_text() != catalog(SHELF):
+            bad.append(f"{cat}: out of date with the shelf (run scripts/sync)")
+    scan(SHELF, shelf)
+    bad += [f"{SHELF / n}: shelf skill is hidden from agents, so they cannot use it; make it human"
+            for n in shelf if (SHELF / n / "SKILL.md").exists() and HIDE in front(SHELF / n / "SKILL.md")[0]]
+    for o in OTHER:
+        bad += [f"{e}: a harness reads this folder, but sync does not manage it" for e in sorted(o.glob("*")) if not e.name.startswith(".")]
+    ours = want | shelf
+    for b in BUILTINS:
+        bad += [f"{b / n}: our skill `{n}` has the same name as a harness built-in" for n in sorted(ours & {e.name for e in b.glob("*")})]
+    settings = HOME / ".claude" / "settings.json"
+    if settings.exists():
+        s = json.loads(settings.read_text())
+        if s.get("skillOverrides"):
+            bad.append(f"{settings}: skillOverrides is a second, Claude-only source of truth; remove it")
+        packs = {Path(r["sub"]).parts[0] for r in rows}
+        bad += [f"{settings}: plugin {p} duplicates vendor.lock rows; disable it"
+                for p, on in (s.get("enabledPlugins") or {}).items() if on and p.split("@")[0] in packs]
+    cx = codex_listing()
+    if cx is None:
+        print("codex: not installed, listing not checked")
+    else:
+        names, text = cx
+        print(f"codex: {len(names)} listed")
+        if "more-skills" not in names:
+            bad.append("codex: more-skills is not listed")
+        if "`more-skills` skill" not in text:
+            bad.append("codex: the always-on instructions do not point at the `more-skills` skill (Codex shows no descriptions)")
+    grok = sorted((HOME / ".grok/agent-host-daemon/versions").glob("*/agent-harness.cjs"), key=lambda p: p.stat().st_mtime)
+    if grok:
+        js = grok[-1].read_text(errors="ignore")
+        if '".agents","skills"' not in js or "disable-model-invocation" not in js:
+            bad.append(f"{grok[-1]}: Grok Build no longer reads ~/.agents/skills or {HIDE}; test it again")
+    for b in bad:
+        print("DRIFT", b)
+    print(f"{len(bad)} drift")
     return 1 if bad else 0
 
 
@@ -176,6 +325,11 @@ if __name__ == "__main__":
     a = sys.argv[1:]
     if a[:1] == ["check"]:
         sys.exit(check(Path(a[1]) if len(a) > 1 else ROOT / "skills"))
+    if a[:1] == ["budget"]:
+        sys.exit(budget())
+    if a[:1] == ["catalog"] and len(a) > 1:
+        sys.stdout.write(catalog(Path(a[1])))
+        sys.exit(0)
     if a[:1] == ["trace"] and len(a) > 1:
         sys.exit(max(trace(p) for p in a[1:]))
     die(__doc__)

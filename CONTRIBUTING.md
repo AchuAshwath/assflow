@@ -9,3 +9,4 @@ Every change goes through a pull request. Never push to `main`.
 5. Open the PR with the `pr` skill. Merge when checks pass.
 
 Bumping a vendor skill: change its `sha` in `vendor.lock` in its own PR, with what changed upstream.
+Adding one: give it a `tier` (`auto` only if an agent should pick it on its own; most belong on the `shelf`).
