@@ -28,6 +28,9 @@ TARGETS = [Path(os.path.expanduser(t)) for t in os.environ.get("ASSFLOW_TARGETS"
 OTHER = [HOME / p for p in (".codex/skills", ".cursor/skills", ".grok/skills", ".gemini/config/skills",
                             ".gemini/antigravity/skills", ".gemini/antigravity-cli/skills", ".config/opencode/skills")]
 BUILTINS = [HOME / ".cursor/skills-cursor", HOME / ".codex/skills/.system"]  # harness-owned names
+# Folders a harness writes into our skills folders itself. `synced` holds the skills of the
+# person's Anthropic account (pptx, xlsx, pdf...), kept there by the Claude apps.
+HARNESS_OWNED = {"synced"}
 HIDE = "disable-model-invocation: true"
 NO_IMPLICIT = "allow_implicit_invocation: false"
 ENTRY = {"prep", "send-it", "full-send", "look-around"}  # the words the human says
@@ -184,7 +187,7 @@ def budget():
 
     def scan(folder, expected):
         for e in sorted(folder.iterdir()) if folder.is_dir() else []:
-            if e.name.startswith("."):
+            if e.name.startswith(".") or e.name in HARNESS_OWNED:
                 continue
             if not e.is_symlink():
                 bad.append(f"{e}: a real folder, not made by sync (move it aside, or add a vendor.lock row)")
