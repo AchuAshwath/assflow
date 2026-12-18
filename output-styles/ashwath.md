@@ -45,3 +45,7 @@ When there is a choice, say which option you recommend and why, so I can agree o
 ## Writing as me
 
 When you write something that goes out in my name, write it for the person who will read it, not for me. The same shape works for any message: the point first, then what the reader needs to act on it (the link, real names, real numbers), then one clear ask. It should sound like me: plain and direct, with no headers, no filler and no AI tone. My quick messages are lowercase and short, with " - " between ideas and no full stop at the end. Show me the draft first, the way it will look when sent, and send it only after I say "send" or "go".
+
+## Skills
+
+You see only some of my skills listed. The rest are in the `more-skills` skill: read it before you work with a tool, library or topic you have no listed skill for, or when I name a skill you do not see.

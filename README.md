@@ -51,6 +51,23 @@ Point your agent (Claude Code, Codex, Cursor, OpenCode, T3 Code…) at this repo
 It clones the repo, fetches the vendor skills at pinned commits, and **links** them into your
 harness's skills folder. Update = `git pull && scripts/sync`.
 
+### Only what an agent may pick is listed
+
+Every listed skill costs context in every session, in every harness. So each vendor skill has a
+`tier` in `vendor.lock`, and sync turns it into plain files that Claude Code, Codex, Antigravity,
+Cursor and Grok Build all read the same way:
+
+| Tier | Listed for agents | Who starts it | Example |
+|---|---|---|---|
+| `auto` | yes | an agent on its own, or you | `prep`, `grilling`, `diagnosing-bugs` |
+| `human` | no (hidden by `disable-model-invocation` and `agents/openai.yaml`) | only you: `/name` or `$name` | `council`, `engwire-review`, pstack |
+| `shelf` | no; one line in the `more-skills` skill | an agent when a task needs it, or when you name it | `gsap-react`, `mongodb-schema-design`, `tdd` |
+| `off` | no | nobody | `tstack-full-send` |
+
+To move a skill, change its tier and run `scripts/sync`. It ends with `scripts/flow budget`, which
+fails on anything that drifted: a folder sync did not make, a stale catalog, a skill that is not
+hidden in every harness, or a Claude-only override.
+
 ## How it is built
 
 | Kind | What it is | Examples |
@@ -61,10 +78,10 @@ harness's skills folder. Update = `git pull && scripts/sync`.
 ```
 skills/         our skills
 output-styles/  how replies are written (always on, not a skill; SETUP.md §4 links it)
-vendor.lock     every vendor skill: repo, commit, path, licence, linked?, why
+vendor.lock     every vendor skill: repo, commit, path, licence, tier, why
 vendor-extend/  add-ons appended to a vendor skill at sync (babysit-pr: self review)
-scripts/sync    fetch vendor skills at those commits and link everything
-scripts/flow    check that the skills hold together, or trace the path an agent took through them
+scripts/sync    fetch vendor skills at those commits and link each by its tier
+scripts/flow    check that the skills hold together, trace an agent's path, or measure what each harness lists
 ```
 
 ## Improving it
