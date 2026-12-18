@@ -81,7 +81,6 @@ teach	https://github.com/cursor/plugins	8519d086ddfcc39141ee186d63fb30f27e30f4fb
 technical-writing	https://github.com/cursor/plugins	8519d086ddfcc39141ee186d63fb30f27e30f4fb	pstack/skills/technical-writing	MIT	yes	full	pstack: /technical-writing
 typescript-best-practices	https://github.com/cursor/plugins	8519d086ddfcc39141ee186d63fb30f27e30f4fb	pstack/skills/typescript-best-practices	MIT	yes	full	pstack: /typescript-best-practices
 unslop	https://github.com/cursor/plugins	8519d086ddfcc39141ee186d63fb30f27e30f4fb	pstack/skills/unslop	MIT	yes	full	pstack: /unslop
-pstack-tdd	https://github.com/cursor/plugins	8519d086ddfcc39141ee186d63fb30f27e30f4fb	pstack/skills/tdd	MIT	yes	name-only	pstack's tdd; renamed, clashes with Matt Pocock's tdd
 principle-attack-the-premise	https://github.com/cursor/plugins	8519d086ddfcc39141ee186d63fb30f27e30f4fb	pstack/skills/principle-attack-the-premise	MIT	yes	name-only	pstack principle; poteto-mode cites it by name
 principle-boundary-discipline	https://github.com/cursor/plugins	8519d086ddfcc39141ee186d63fb30f27e30f4fb	pstack/skills/principle-boundary-discipline	MIT	yes	name-only	pstack principle; poteto-mode cites it by name
 principle-build-the-lever	https://github.com/cursor/plugins	8519d086ddfcc39141ee186d63fb30f27e30f4fb	pstack/skills/principle-build-the-lever	MIT	yes	name-only	pstack principle; poteto-mode cites it by name
