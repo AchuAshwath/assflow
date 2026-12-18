@@ -20,6 +20,8 @@ Clone it (or `git pull --ff-only` if it is already here). Remember its absolute 
   other skills folders (`~/.gemini/config/skills`, `~/.codex/skills`, `~/.cursor/skills`): the
   harnesses above already read `~/.agents/skills`, and a second copy goes stale.
 - Sync ends with `scripts/flow budget`. Exit 1 = drift; it prints each item and what to do.
+  With Codex installed, the item "codex: the always-on instructions do not point at the
+  `more-skills` skill" stays until step 4 links `~/.codex/AGENTS.md`; that one is expected here.
 - **Exit 3 = collision**: a real folder with the same name already exists. sync never deletes it.
   Show the human the list and ask before you move anything.
 
@@ -30,7 +32,7 @@ and lists them. With the human's OK, for each one:
 1. Check nothing is using it right now (another thread running `send-it` reads these files).
 2. Move it aside, never delete: `mv ~/.claude/skills/<name> ~/.claude/skills-backup-<date>/`.
 3. Old names that assflow replaced: `assflow` and `cultivate` → `build`; `till`, `soil-test` and `plot` → `prep`. Move an old folder aside the same way.
-4. Re-run sync until it exits 0.
+4. Re-run sync until it exits 0, or until only the Codex pointer item is left before step 4.
 
 ## 3. Context budget
 

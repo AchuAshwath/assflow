@@ -21,6 +21,7 @@ ROOT = Path(__file__).resolve().parent.parent
 HOME = Path.home()
 INSTALLED = Path(os.environ.get("SKILLS_HOME", HOME / ".claude" / "skills"))
 SHELF = Path(os.environ.get("ASSFLOW_SHELF", HOME / ".agents" / "shelf"))
+BUILT = Path(os.environ.get("ASSFLOW_BUILT", HOME / ".agents" / "built"))
 VENDOR = Path(os.environ.get("ASSFLOW_VENDOR", HOME / ".agents" / "vendor"))
 TARGETS = [Path(os.path.expanduser(t)) for t in os.environ.get("ASSFLOW_TARGETS", "~/.claude/skills ~/.agents/skills").split()]
 # Folders some harness reads skills from that sync does not write: anything in them is drift.
@@ -69,12 +70,20 @@ def lock():
     return rows
 
 
+DESC_MAX = 1024  # the Agent Skills spec's limit; a loader that enforces it skips the skill
+
+
 def catalog(shelf):
     names = sorted(p.parent.name for p in shelf.glob("*/SKILL.md"))
     lines = [f"- {n}: {desc(shelf / n / 'SKILL.md')[:160]} `{shelf / n / 'SKILL.md'}`" for n in names]
+    tail = (". Read this when a task touches a tool, library or topic you have no listed skill for, "
+            "or when someone names a skill you do not see.")
+    shown = list(names)  # name as many as fit; every one is in the body either way
+    while shown and len(f"Skills that are not listed, for niche tools and topics: {', '.join(shown)} and more{tail}") > DESC_MAX:
+        shown.pop()
+    more = " and more" if len(shown) < len(names) else ""
     return ("---\nname: more-skills\ndescription: Skills that are not listed, for niche tools and topics: "
-            + ", ".join(names) + ". Read this when a task touches a tool, library or topic you have no "
-            "listed skill for, or when someone names a skill you do not see.\n---\n\n# More skills\n\n"
+            + ", ".join(shown) + more + tail + "\n---\n\n# More skills\n\n"
             "Find the line that fits, read that SKILL.md with your file tool, and follow it. "
             "This list is written by assflow's scripts/sync; edit vendor.lock, not this file.\n\n"
             + "\n".join(lines) + "\n")
@@ -143,8 +152,13 @@ def codex_listing():
     exe = shutil.which("codex")
     if not exe:
         return None
-    with tempfile.TemporaryDirectory() as d:
-        r = subprocess.run([exe, "debug", "prompt-input", "hi"], cwd=d, capture_output=True, text=True, timeout=120)
+    try:
+        with tempfile.TemporaryDirectory() as d:
+            r = subprocess.run([exe, "debug", "prompt-input", "hi"], cwd=d, capture_output=True, text=True, timeout=120)
+    except subprocess.TimeoutExpired:
+        return "timed out after 120 s"
+    if r.returncode:
+        return f"exit {r.returncode}: {(r.stderr.strip().splitlines() or ['no output'])[-1]}"
     text = r.stdout.replace("\\n", "\n")
     return re.findall(r"^- ([\w:.-]+): \(file:", text, re.M), text
 
@@ -160,7 +174,7 @@ def budget():
 
     git = subprocess.run(["git", "-C", str(ROOT), "rev-parse", "--path-format=absolute", "--git-common-dir"],
                          capture_output=True, text=True).stdout.strip()
-    homes = [ROOT, VENDOR, HOME / ".agents" / "built"] + ([Path(git).parent] if git else [])  # main checkout too
+    homes = [ROOT, VENDOR, BUILT] + ([Path(git).parent] if git else [])  # main checkout too
 
     ids = {(s.st_dev, s.st_ino) for s in (b.stat() for b in homes if b.exists())}
 
@@ -194,6 +208,8 @@ def budget():
             if HIDE not in front(f / "SKILL.md")[0] or not y.exists() or NO_IMPLICIT not in y.read_text():
                 bad.append(f"{f}: human skill not hidden in every harness (needs {HIDE} and agents/openai.yaml {NO_IMPLICIT})")
         cat = t / "more-skills" / "SKILL.md"
+        if cat.exists() and len(desc(cat)) > DESC_MAX:
+            bad.append(f"{cat}: description is {len(desc(cat))} characters, over the spec's {DESC_MAX}")
         if cat.exists() and cat.read_text() != catalog(SHELF):
             bad.append(f"{cat}: out of date with the shelf (run scripts/sync)")
     scan(SHELF, shelf)
@@ -215,6 +231,8 @@ def budget():
     cx = codex_listing()
     if cx is None:
         print("codex: not installed, listing not checked")
+    elif isinstance(cx, str):
+        print(f"codex: listing not checked, `codex debug prompt-input` failed ({cx})")
     else:
         names, text = cx
         print(f"codex: {len(names)} listed")
