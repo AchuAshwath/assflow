@@ -8,15 +8,23 @@ verification-before-completion	https://github.com/obra/superpowers	22f0b463e7a5e
 systematic-debugging	https://github.com/obra/superpowers	22f0b463e7a5e579904dd6211a520321035526f7	skills/systematic-debugging	MIT	yes	full	after two failed fixes
 receiving-code-review	https://github.com/obra/superpowers	22f0b463e7a5e579904dd6211a520321035526f7	skills/receiving-code-review	MIT	yes	full	review comments on the PR
 using-git-worktrees	https://github.com/obra/superpowers	22f0b463e7a5e579904dd6211a520321035526f7	skills/using-git-worktrees	MIT	yes	name-only	isolated workspace
-babysit-pr	https://github.com/t3dotgg/tstack	11e37a74d0a6868c121cd0910ab2b3bd9873b92a	skills/babysit-pr	MIT	yes	name-only	after the PR is open
-leaving-pr-comments	https://github.com/t3dotgg/tstack	11e37a74d0a6868c121cd0910ab2b3bd9873b92a	skills/leaving-pr-comments	MIT	yes	name-only	babysit-pr and pr need it
+babysit-pr	https://github.com/t3dotgg/tstack	b4260d887cf22bd26617cdf86847138577d46414	skills/babysit-pr	MIT	yes	name-only	after the PR is open
+leaving-pr-comments	https://github.com/t3dotgg/tstack	b4260d887cf22bd26617cdf86847138577d46414	skills/leaving-pr-comments	MIT	yes	name-only	babysit-pr and pr need it
+catch-up	https://github.com/t3dotgg/tstack	b4260d887cf22bd26617cdf86847138577d46414	skills/catch-up	MIT	yes	full	you say "catch me up" on an old thread
+council	https://github.com/t3dotgg/tstack	b4260d887cf22bd26617cdf86847138577d46414	skills/council	MIT	yes	full	you say "council": several models weigh in
+file-pr	https://github.com/t3dotgg/tstack	b4260d887cf22bd26617cdf86847138577d46414	skills/file-pr	MIT	yes	full	a short PR when pr is too much
+full-stop	https://github.com/t3dotgg/tstack	b4260d887cf22bd26617cdf86847138577d46414	skills/full-stop	MIT	yes	full	you say "full stop": halt the run
+modernize	https://github.com/t3dotgg/tstack	b4260d887cf22bd26617cdf86847138577d46414	skills/modernize	MIT	yes	full	bring old code up to date
+sol-loop	https://github.com/t3dotgg/tstack	b4260d887cf22bd26617cdf86847138577d46414	skills/sol-loop	MIT	yes	full	you say "sol loop"
+takeover	https://github.com/t3dotgg/tstack	b4260d887cf22bd26617cdf86847138577d46414	skills/takeover	MIT	yes	full	pick up someone else's PR, branch or thread
+tstack-full-send	https://github.com/t3dotgg/tstack	b4260d887cf22bd26617cdf86847138577d46414	skills/full-send	MIT	yes	name-only	Theo's original; ours is skills/full-send. Renamed, clashes with ours
 differential-review	https://github.com/trailofbits/skills	149d7b21f4067765b82e67029730b42d228ef4b4	plugins/differential-review/skills/differential-review	CC-BY-SA-4.0	yes	name-only	review of risky diffs
 property-based-testing	https://github.com/trailofbits/skills	149d7b21f4067765b82e67029730b42d228ef4b4	plugins/property-based-testing/skills/property-based-testing	CC-BY-SA-4.0	yes	name-only	parsers, money, round trips
-correct	https://github.com/cursor/plugins	ca782ed8b3c2c521cead8e1720d55c3a5dbf2347	pstack/skills/correct	MIT	yes	read-only	human correction becomes a check
-interrogate	https://github.com/cursor/plugins	ca782ed8b3c2c521cead8e1720d55c3a5dbf2347	pstack/skills/interrogate	MIT	yes	read-only	attack a plan or risky diff
-how	https://github.com/cursor/plugins	ca782ed8b3c2c521cead8e1720d55c3a5dbf2347	pstack/skills/how	MIT	yes	read-only	explain how something works
-why	https://github.com/cursor/plugins	ca782ed8b3c2c521cead8e1720d55c3a5dbf2347	pstack/skills/why	MIT	yes	read-only	explain why something is so
-blast-radius	https://github.com/cursor/plugins	ca782ed8b3c2c521cead8e1720d55c3a5dbf2347	pstack/skills/blast-radius	MIT	yes	read-only	what else can break
+correct	https://github.com/cursor/plugins	8519d086ddfcc39141ee186d63fb30f27e30f4fb	pstack/skills/correct	MIT	yes	read-only	human correction becomes a check
+interrogate	https://github.com/cursor/plugins	8519d086ddfcc39141ee186d63fb30f27e30f4fb	pstack/skills/interrogate	MIT	yes	read-only	attack a plan or risky diff
+how	https://github.com/cursor/plugins	8519d086ddfcc39141ee186d63fb30f27e30f4fb	pstack/skills/how	MIT	yes	read-only	explain how something works
+why	https://github.com/cursor/plugins	8519d086ddfcc39141ee186d63fb30f27e30f4fb	pstack/skills/why	MIT	yes	read-only	explain why something is so
+blast-radius	https://github.com/cursor/plugins	8519d086ddfcc39141ee186d63fb30f27e30f4fb	pstack/skills/blast-radius	MIT	yes	read-only	what else can break
 interface-review	https://github.com/jakubkrehel/skills	672ae44ace6aaed65b86cbb1e2fd6fbea0e79578	skills/interface-review	MIT	yes	read-only	review of UI diffs
 vercel-react-best-practices	https://github.com/vercel-labs/agent-skills	5a37a6329fbad3666c3207392a6a7c0110e92efb	skills/react-best-practices	MIT (README only; no LICENSE file)	yes	full	stack: React and Next.js
 vercel-composition-patterns	https://github.com/vercel-labs/agent-skills	5a37a6329fbad3666c3207392a6a7c0110e92efb	skills/composition-patterns	MIT (README only; no LICENSE file)	yes	full	stack: component API shape
@@ -43,3 +51,57 @@ mcp-builder	https://github.com/anthropics/skills	e4bb5d960d87126ff3b3a8af1a104b7
 postgres-database-migration	https://github.com/timescale/pg-aiguide	1aef6e452b97fae580d57677a807fd0d601ddc7b	skills/postgres-database-migration	Apache-2.0	no	name-only	shelf: no Postgres project yet
 shadcn	https://github.com/shadcn-ui/ui	c1ead5c92572ce6e95dc7bb3221feaf2b3aa59a7	skills/shadcn	MIT	yes	name-only	shadcn/ui projects
 engwire-review	https://github.com/engwire/skills	9d00105cc0a059cf0d06e0f259332c5afa49fbe9	skills/engwire-review	MIT	yes	full	Engwire runs it on review requests and self-review labels
+architect	https://github.com/cursor/plugins	8519d086ddfcc39141ee186d63fb30f27e30f4fb	pstack/skills/architect	MIT	yes	full	pstack: /architect
+arena	https://github.com/cursor/plugins	8519d086ddfcc39141ee186d63fb30f27e30f4fb	pstack/skills/arena	MIT	yes	full	pstack: /arena
+automate-me	https://github.com/cursor/plugins	8519d086ddfcc39141ee186d63fb30f27e30f4fb	pstack/skills/automate-me	MIT	yes	full	pstack: /automate-me
+benchmark-checklist	https://github.com/cursor/plugins	8519d086ddfcc39141ee186d63fb30f27e30f4fb	pstack/skills/benchmark-checklist	MIT	yes	full	pstack: /benchmark-checklist
+bro	https://github.com/cursor/plugins	8519d086ddfcc39141ee186d63fb30f27e30f4fb	pstack/skills/bro	MIT	yes	full	pstack: /bro
+create-formal-verification-skill	https://github.com/cursor/plugins	8519d086ddfcc39141ee186d63fb30f27e30f4fb	pstack/skills/create-formal-verification-skill	MIT	yes	full	pstack: /create-formal-verification-skill
+create-verification-skill	https://github.com/cursor/plugins	8519d086ddfcc39141ee186d63fb30f27e30f4fb	pstack/skills/create-verification-skill	MIT	yes	full	pstack: /create-verification-skill
+figure-it-out	https://github.com/cursor/plugins	8519d086ddfcc39141ee186d63fb30f27e30f4fb	pstack/skills/figure-it-out	MIT	yes	full	pstack: /figure-it-out
+in-your-own-words	https://github.com/cursor/plugins	8519d086ddfcc39141ee186d63fb30f27e30f4fb	pstack/skills/in-your-own-words	MIT	yes	full	pstack: /in-your-own-words
+ketchup-video	https://github.com/cursor/plugins	8519d086ddfcc39141ee186d63fb30f27e30f4fb	pstack/skills/ketchup-video	MIT	yes	full	pstack: /ketchup-video
+ketchup	https://github.com/cursor/plugins	8519d086ddfcc39141ee186d63fb30f27e30f4fb	pstack/skills/ketchup	MIT	yes	full	pstack: /ketchup
+maintain-formal-verification-skill	https://github.com/cursor/plugins	8519d086ddfcc39141ee186d63fb30f27e30f4fb	pstack/skills/maintain-formal-verification-skill	MIT	yes	full	pstack: /maintain-formal-verification-skill
+maintain-verification-skill	https://github.com/cursor/plugins	8519d086ddfcc39141ee186d63fb30f27e30f4fb	pstack/skills/maintain-verification-skill	MIT	yes	full	pstack: /maintain-verification-skill
+make-bot-ui	https://github.com/cursor/plugins	8519d086ddfcc39141ee186d63fb30f27e30f4fb	pstack/skills/make-bot-ui	MIT	yes	full	pstack: /make-bot-ui
+no-comments	https://github.com/cursor/plugins	8519d086ddfcc39141ee186d63fb30f27e30f4fb	pstack/skills/no-comments	MIT	yes	full	pstack: /no-comments
+no-prose	https://github.com/cursor/plugins	8519d086ddfcc39141ee186d63fb30f27e30f4fb	pstack/skills/no-prose	MIT	yes	full	pstack: /no-prose
+poteto-help	https://github.com/cursor/plugins	8519d086ddfcc39141ee186d63fb30f27e30f4fb	pstack/skills/poteto-help	MIT	yes	full	pstack: /poteto-help
+poteto-mode	https://github.com/cursor/plugins	8519d086ddfcc39141ee186d63fb30f27e30f4fb	pstack/skills/poteto-mode	MIT	yes	full	pstack: /poteto-mode
+recall	https://github.com/cursor/plugins	8519d086ddfcc39141ee186d63fb30f27e30f4fb	pstack/skills/recall	MIT	yes	full	pstack: /recall
+reflect	https://github.com/cursor/plugins	8519d086ddfcc39141ee186d63fb30f27e30f4fb	pstack/skills/reflect	MIT	yes	full	pstack: /reflect
+reframe	https://github.com/cursor/plugins	8519d086ddfcc39141ee186d63fb30f27e30f4fb	pstack/skills/reframe	MIT	yes	full	pstack: /reframe
+setup-pstack	https://github.com/cursor/plugins	8519d086ddfcc39141ee186d63fb30f27e30f4fb	pstack/skills/setup-pstack	MIT	yes	full	pstack: /setup-pstack
+sharpen	https://github.com/cursor/plugins	8519d086ddfcc39141ee186d63fb30f27e30f4fb	pstack/skills/sharpen	MIT	yes	full	pstack: /sharpen
+show-me-your-work	https://github.com/cursor/plugins	8519d086ddfcc39141ee186d63fb30f27e30f4fb	pstack/skills/show-me-your-work	MIT	yes	full	pstack: /show-me-your-work
+statechart	https://github.com/cursor/plugins	8519d086ddfcc39141ee186d63fb30f27e30f4fb	pstack/skills/statechart	MIT	yes	full	pstack: /statechart
+swarm	https://github.com/cursor/plugins	8519d086ddfcc39141ee186d63fb30f27e30f4fb	pstack/skills/swarm	MIT	yes	full	pstack: /swarm
+teach	https://github.com/cursor/plugins	8519d086ddfcc39141ee186d63fb30f27e30f4fb	pstack/skills/teach	MIT	yes	full	pstack: /teach
+technical-writing	https://github.com/cursor/plugins	8519d086ddfcc39141ee186d63fb30f27e30f4fb	pstack/skills/technical-writing	MIT	yes	full	pstack: /technical-writing
+typescript-best-practices	https://github.com/cursor/plugins	8519d086ddfcc39141ee186d63fb30f27e30f4fb	pstack/skills/typescript-best-practices	MIT	yes	full	pstack: /typescript-best-practices
+unslop	https://github.com/cursor/plugins	8519d086ddfcc39141ee186d63fb30f27e30f4fb	pstack/skills/unslop	MIT	yes	full	pstack: /unslop
+principle-attack-the-premise	https://github.com/cursor/plugins	8519d086ddfcc39141ee186d63fb30f27e30f4fb	pstack/skills/principle-attack-the-premise	MIT	yes	name-only	pstack principle; poteto-mode cites it by name
+principle-boundary-discipline	https://github.com/cursor/plugins	8519d086ddfcc39141ee186d63fb30f27e30f4fb	pstack/skills/principle-boundary-discipline	MIT	yes	name-only	pstack principle; poteto-mode cites it by name
+principle-build-the-lever	https://github.com/cursor/plugins	8519d086ddfcc39141ee186d63fb30f27e30f4fb	pstack/skills/principle-build-the-lever	MIT	yes	name-only	pstack principle; poteto-mode cites it by name
+principle-encode-lessons-in-structure	https://github.com/cursor/plugins	8519d086ddfcc39141ee186d63fb30f27e30f4fb	pstack/skills/principle-encode-lessons-in-structure	MIT	yes	name-only	pstack principle; poteto-mode cites it by name
+principle-exhaust-the-design-space	https://github.com/cursor/plugins	8519d086ddfcc39141ee186d63fb30f27e30f4fb	pstack/skills/principle-exhaust-the-design-space	MIT	yes	name-only	pstack principle; poteto-mode cites it by name
+principle-experience-first	https://github.com/cursor/plugins	8519d086ddfcc39141ee186d63fb30f27e30f4fb	pstack/skills/principle-experience-first	MIT	yes	name-only	pstack principle; poteto-mode cites it by name
+principle-explain-the-number	https://github.com/cursor/plugins	8519d086ddfcc39141ee186d63fb30f27e30f4fb	pstack/skills/principle-explain-the-number	MIT	yes	name-only	pstack principle; poteto-mode cites it by name
+principle-fix-root-causes	https://github.com/cursor/plugins	8519d086ddfcc39141ee186d63fb30f27e30f4fb	pstack/skills/principle-fix-root-causes	MIT	yes	name-only	pstack principle; poteto-mode cites it by name
+principle-foundational-thinking	https://github.com/cursor/plugins	8519d086ddfcc39141ee186d63fb30f27e30f4fb	pstack/skills/principle-foundational-thinking	MIT	yes	name-only	pstack principle; poteto-mode cites it by name
+principle-guard-the-context-window	https://github.com/cursor/plugins	8519d086ddfcc39141ee186d63fb30f27e30f4fb	pstack/skills/principle-guard-the-context-window	MIT	yes	name-only	pstack principle; poteto-mode cites it by name
+principle-laziness-protocol	https://github.com/cursor/plugins	8519d086ddfcc39141ee186d63fb30f27e30f4fb	pstack/skills/principle-laziness-protocol	MIT	yes	name-only	pstack principle; poteto-mode cites it by name
+principle-make-operations-idempotent	https://github.com/cursor/plugins	8519d086ddfcc39141ee186d63fb30f27e30f4fb	pstack/skills/principle-make-operations-idempotent	MIT	yes	name-only	pstack principle; poteto-mode cites it by name
+principle-migrate-callers-then-delete-legacy-apis	https://github.com/cursor/plugins	8519d086ddfcc39141ee186d63fb30f27e30f4fb	pstack/skills/principle-migrate-callers-then-delete-legacy-apis	MIT	yes	name-only	pstack principle; poteto-mode cites it by name
+principle-minimize-reader-load	https://github.com/cursor/plugins	8519d086ddfcc39141ee186d63fb30f27e30f4fb	pstack/skills/principle-minimize-reader-load	MIT	yes	name-only	pstack principle; poteto-mode cites it by name
+principle-model-the-domain	https://github.com/cursor/plugins	8519d086ddfcc39141ee186d63fb30f27e30f4fb	pstack/skills/principle-model-the-domain	MIT	yes	name-only	pstack principle; poteto-mode cites it by name
+principle-never-block-on-the-human	https://github.com/cursor/plugins	8519d086ddfcc39141ee186d63fb30f27e30f4fb	pstack/skills/principle-never-block-on-the-human	MIT	yes	name-only	pstack principle; poteto-mode cites it by name
+principle-outcome-oriented-execution	https://github.com/cursor/plugins	8519d086ddfcc39141ee186d63fb30f27e30f4fb	pstack/skills/principle-outcome-oriented-execution	MIT	yes	name-only	pstack principle; poteto-mode cites it by name
+principle-prove-it-works	https://github.com/cursor/plugins	8519d086ddfcc39141ee186d63fb30f27e30f4fb	pstack/skills/principle-prove-it-works	MIT	yes	name-only	pstack principle; poteto-mode cites it by name
+principle-redesign-from-first-principles	https://github.com/cursor/plugins	8519d086ddfcc39141ee186d63fb30f27e30f4fb	pstack/skills/principle-redesign-from-first-principles	MIT	yes	name-only	pstack principle; poteto-mode cites it by name
+principle-separate-before-serializing-shared-state	https://github.com/cursor/plugins	8519d086ddfcc39141ee186d63fb30f27e30f4fb	pstack/skills/principle-separate-before-serializing-shared-state	MIT	yes	name-only	pstack principle; poteto-mode cites it by name
+principle-sequence-verifiable-units	https://github.com/cursor/plugins	8519d086ddfcc39141ee186d63fb30f27e30f4fb	pstack/skills/principle-sequence-verifiable-units	MIT	yes	name-only	pstack principle; poteto-mode cites it by name
+principle-subtract-before-you-add	https://github.com/cursor/plugins	8519d086ddfcc39141ee186d63fb30f27e30f4fb	pstack/skills/principle-subtract-before-you-add	MIT	yes	name-only	pstack principle; poteto-mode cites it by name
+principle-test-behavior-not-implementation	https://github.com/cursor/plugins	8519d086ddfcc39141ee186d63fb30f27e30f4fb	pstack/skills/principle-test-behavior-not-implementation	MIT	yes	name-only	pstack principle; poteto-mode cites it by name
+principle-type-system-discipline	https://github.com/cursor/plugins	8519d086ddfcc39141ee186d63fb30f27e30f4fb	pstack/skills/principle-type-system-discipline	MIT	yes	name-only	pstack principle; poteto-mode cites it by name
