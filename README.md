@@ -61,7 +61,7 @@ Cursor and Grok Build all read the same way:
 |---|---|---|---|
 | `auto` | yes | an agent on its own, or you | `prep`, `grilling`, `diagnosing-bugs` |
 | `human` | no (hidden by `disable-model-invocation` and `agents/openai.yaml`) | only you: `/name` or `$name` | `council`, `engwire-review`, pstack |
-| `shelf` | no; one line in the `more-skills` skill | an agent when a task needs it, or when you name it | `gsap-react`, `mongodb-schema-design`, `tdd` |
+| `shelf` | no; one line in the `more-skills` skill | an agent when a task needs it, or when you name it | `gsap-react`, `shadcn`, `threat-model` |
 | `off` | no | nobody | `tstack-full-send` |
 
 To move a skill, change its tier and run `scripts/sync`. It ends with `scripts/flow budget`, which
@@ -91,7 +91,7 @@ Change the words, see whether it helps, and add a CHANGELOG line. See `CONTRIBUT
 
 ## Credits
 
-Theo Browne (tstack: every skill) · Lauren Tan (pstack: every skill) · Matt Pocock (tdd, grilling, codebase-design,
+Theo Browne (tstack: every skill) · Lauren Tan (pstack: every skill) · Matt Pocock (grilling, codebase-design,
 diagnosing-bugs, code-review) · Jesse Vincent (superpowers) · Trail of Bits · Every (compound
 engineering: fresh verifier) · Addy Osmani · Anthropic · Jakub Krehel · Emil Kowalski · Vercel ·
 Hamel Husain & Shreya Shankar. Each vendor skill keeps its own licence (see `vendor.lock`).

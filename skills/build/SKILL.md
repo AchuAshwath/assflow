@@ -25,20 +25,20 @@ You know how to do each of these well. They go wrong when your mind is on someth
 
 **Anything people will look at.** You will add until it feels complete. They need it to be obvious. What did they come to do? What is redundant? Does the new part look as if it was always there? Does it hold when the real content is long, missing, loading or broken, on a small screen, or without a mouse? Then use it as they would, because a screenshot hides what flickers and jumps.
 
-Taste is yours to bring, and the default look is the one you won't notice you chose. For a new look, open `frontend-design` first, or `design-taste-frontend` for a company website. If you are stuck on the parts, open `shadcn`, `vercel-react-best-practices` or `accessibility`.
+Taste is yours to bring, and the default look is the one you won't notice you chose. For a new look, open `frontend-design` first, or `design-taste-frontend` for a company website. If you are stuck on the parts, open `shadcn` or `vercel-react-best-practices`.
 
 **Everything else:**
 
 | Touching | Ask yourself | Stuck? Open |
 |---|---|---|
-| Stored data | Who else reads or writes it? What does the old code do with it during the rollout? What if two writes race? | `mongodb-schema-design`, `mongodb-query-optimizer`, `deprecation-and-migration` |
+| Stored data | Who else reads or writes it? What does the old code do with it during the rollout? What if two writes race? | `mongodb-query-optimizer` |
 | A model | What if it refuses, stops halfway, never stops, or is confidently wrong? | `evals-start`, `mcp-builder` |
-| A service | Who is calling, is this theirs, and what are you returning? | `fastapi`, `pydantic` |
+| A service | Who is calling, is this theirs, and what are you returning? | |
 | Another system | What if it is slow, or silent, or did the work and the reply was lost? | |
 | Access, secrets, untrusted text | Who could abuse this, and what could they see or do? | `threat-model` |
-| Anything that runs unattended | How would someone know it stopped working? | `observability-and-instrumentation` |
-| Something other people's code depends on | What breaks for a caller you can't see? | `api-and-interface-design`, `deprecation-and-migration` |
-| Code you move or remove | Why is it there, and who uses it in a way a search won't show? | `codebase-design`, `deprecation-and-migration` |
+| Anything that runs unattended | How would someone know it stopped working? | |
+| Something other people's code depends on | What breaks for a caller you can't see? | |
+| Code you move or remove | Why is it there, and who uses it in a way a search won't show? | `codebase-design` |
 
 ## Where to go next
 
