@@ -34,7 +34,7 @@ Taste is yours to bring, and the default look is the one you won't notice you ch
 | Stored data | Who else reads or writes it? What does the old code do with it during the rollout? What if two writes race? | `mongodb-schema-design`, `mongodb-query-optimizer`, `deprecation-and-migration` |
 | A model | What if it refuses, stops halfway, never stops, or is confidently wrong? | `evals-start`, `mcp-builder` |
 | A service | Who is calling, is this theirs, and what are you returning? | `fastapi`, `pydantic` |
-| Another system | What if it is slow, or silent, or did the work and the reply was lost? | |
+| Another system | Is this what it does today, or what you remember? What if it is slow, or silent, or did the work and the reply was lost? | |
 | Access, secrets, untrusted text | Who could abuse this, and what could they see or do? | `threat-model` |
 | Anything that runs unattended | How would someone know it stopped working? | `observability-and-instrumentation` |
 | Something other people's code depends on | What breaks for a caller you can't see? | `api-and-interface-design`, `deprecation-and-migration` |
