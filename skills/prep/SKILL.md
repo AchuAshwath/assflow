@@ -15,7 +15,9 @@ A short reading before you start. It says what to keep in mind; the method is yo
 
 **Aim high.** Picture the best result, not the first acceptable one. Be bold about the result and modest about the amount of code.
 
-**Start from what exists.** The request won't state everything this repo expects; whatever is most like your change shows it. Reuse the tools, patterns and names already here before inventing your own. Merged pull requests close to your change say what earlier work learned, under "Along the way". Where nothing fits, propose something, because what you leave behind will be copied.
+**Start from what exists.** The request won't state everything this repo expects; whatever is most like your change shows it. Reuse the tools, patterns and names already here before inventing your own. Merged pull requests close to your change say what earlier work learned, under "Along the way". Where nothing here fits, propose something, because what you leave behind will be copied.
+
+**Look outside the repo too.** You have the internet, and you forget it. What you remember feels as sure as what you just read, so doubt won't warn you. When the plan leans on a service, a library or a kind of thing others have built before, see what works today and build on that. Name nothing you haven't opened. If a real look finds nothing like it, say so: that part is worth planning with the human.
 
 **Know what is around you.** Other skills hold ways of working for particular kinds of work. They won't come to you, so reach for the ones the task touches, and tell whoever builds which they will need.
 
