@@ -13,9 +13,9 @@ You know how to review code. The diff is what keeps a review small: it shows wha
 
 **Step back from the lines.** Every line can be right and the change still wrong. Will this give the human what they were after? What does it make harder from now on? What should be here and isn't? Who will meet it that the author never pictured?
 
-**Go and see.** Reading feels like knowing. Run what you can, open what it touches, and leave what you couldn't settle as a question.
+**Go and see.** Reading feels like knowing. Run what you can in a copy of your own, open what it touches, and leave what you couldn't settle as a question.
 
-**Say it where the code is.** Comment on the lines of the pull request, with a suggestion ready to accept when the fix is small. Many comments feel like proof that you looked, and they bury the ones you would hold the merge for, so say which those are. What is private in `plan.md` stays there.
+**Say it where the code is.** Comment on the lines of the pull request, with a suggestion ready to accept when the fix is small, and sign them the way `leaving-pr-comments` says. Many comments feel like proof that you looked, and they bury the ones you would hold the merge for, so say which those are. What is private in `plan.md` stays there.
 
 **Leave the human a view.** At the top, in a few lines: what this brings beyond what they asked, what it means for security and for speed, and what you didn't check. It informs; it blocks nothing.
 
@@ -23,4 +23,4 @@ You know how to review code. The diff is what keeps a review small: it shows wha
 
 ## Where to go next
 
-Once the review is settled, the author calls `babysit-pr` if `send-it` or `full-send` started this, and otherwise gives the human the link and the view.
+Once the review is settled, the author calls `babysit-pr` if `send-it` or `full-send` started this, and otherwise hands the human the link, the view and the merge.
