@@ -12,10 +12,10 @@ decide on in a minute, or to merged.
 
 ```mermaid
 flowchart LR
-    P[prep<br/>understand, make a tool<br/>that shows the truth] --> B[build<br/>small steps,<br/>the tool leads] --> V[verify<br/>use it, try to<br/>prove it wrong] --> R[pr<br/>pictures first,<br/>honest about risk] --> S[self-review<br/>someone who<br/>didn't build it] --> W[babysit-pr<br/>checks and<br/>comments] --> M{{merge<br/>yours, or full-send}}
+    P[prep<br/>understand, make a tool<br/>that shows the truth] --> B[build<br/>small steps,<br/>the tool leads] --> V[verify<br/>use it, try to<br/>prove it wrong] --> R[pr<br/>pictures first,<br/>honest about risk] --> S[self-review<br/>fresh eyes on<br/>the whole change] --> W[babysit-pr<br/>checks and<br/>comments] --> M{{merge<br/>yours, or full-send}}
     B -. an assumption was wrong .-> P
     V -. found something .-> B
-    S -. fixed something .-> V
+    S -. saw something .-> B
     R -. what it learned,<br/>for the next task .-> P
 ```
 
@@ -31,7 +31,7 @@ skills are the gardener's experience, written once.
 | Plant a little at a time | `build` | Let that program lead, add as little as you can, ask the right question for what you touch |
 | Walk the garden and look | `verify` | Passing tests are where it starts; use the thing and try to prove it wrong |
 | Show the gardener | `pr` | A reviewer has one minute; let them see it, and be straight about the risk |
-| Ask someone who didn't plant it | `self-review` | You know why every line is there, so every line looks needed; send someone who doesn't |
+| Ask someone who didn't plant it | `self-review` | Read the story, step back from the lines, stand where others will stand, and say it on the pull request |
 | Tend it until it takes | `babysit-pr` | Checks, comments and conflicts, until it is ready |
 | Stroll through with nothing to do | `look-around` | What blocks nobody goes unseen: many names for one thing, no way to check what matters |
 

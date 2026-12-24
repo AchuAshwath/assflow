@@ -74,6 +74,6 @@ Open it ready for review, not as a draft. When a later push changes what the PR 
 
 If writing the description shows you a problem in the change, fix it and call `verify` again; don't list it as known.
 
-If nobody has reviewed this pull request yet, call the `self-review` skill: open is not the same as reviewed. If a review sent you back here, return to it instead of starting another.
+If nobody has reviewed it yet, call the `self-review` skill.
 
 Save the rest for your last message, when the review is settled: what changed, what needs the human's decision, and from what you learned the one or two that matter most, what each costs and the fix you suggest. Offer to do each one separately. If there is nothing, say nothing.
