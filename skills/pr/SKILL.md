@@ -68,7 +68,17 @@ It swaps each path for a GitHub link. For a PR that is already open, `gh pr edit
 
 ## Open it
 
-Open it ready for review, not as a draft. Add the "self-review" label if the repo has one. When a later push changes what the PR does, update the description and the pictures to match, and use `leaving-pr-comments` to say what moved.
+Open it ready for review, not as a draft. Then, if the repo has a "self-review" label, put it on: it asks the human's own reviewer for a review.
+
+```bash
+gh label list --limit 200 --json name --jq '.[].name' | grep -x self-review
+gh pr edit <number> --add-label self-review
+gh pr view <number> --json labels
+```
+
+The last line must show the label. If the first prints nothing, skip the rest and tell the human that the repo has no such label.
+
+When a later push changes what the PR does, update the description and the pictures to match, and use `leaving-pr-comments` to say what moved.
 
 ## Where to go next
 
