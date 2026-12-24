@@ -15,12 +15,12 @@ You know how to review code. What makes a review small is the diff: it shows wha
 
 **Stand where others will stand.** The person using it on a bad day. The one trying to abuse it. The one with a thousand times the data. The one who opens this file next year. Each of them sees something the author couldn't.
 
-**Say it where the code is.** Leave your review on the pull request, as comments on the lines they are about, with a suggestion ready to accept when the fix is small. A few that matter beat many that don't, and the author should know which ones you would hold the merge for.
+**Say it where the code is.** Leave your review on the pull request, as comments on the lines they are about, with a suggestion ready to accept when the fix is small. A few that matter beat many that don't, and the author should know which ones you would hold the merge for. `plan.md` was written in private and the pull request may not be, so what is private stays there.
 
 **Leave the human a view.** They decide from what you write at the top. Tell them what this brings with it: anything beyond what they asked for, what it means for security, and what it means for speed. Say it even when all is well. It informs them; it blocks nothing.
 
-**Stay until it is ready.** The author fixes or answers, and you look again with the same wide eyes. When nothing is left that you would hold it for, say so. When you are both going in circles, that is worth telling the human too.
+**Keep at it until it is ready.** The author fixes or answers each comment and asks you back, and you look again with the same wide eyes. When nothing is left that you would hold it for, say so. When you are both going in circles, that is worth telling the human too.
 
 ## Where to go next
 
-If `send-it` or `full-send` started this, call the `babysit-pr` skill. Otherwise give the human the link and the view. Merging is theirs.
+The reviewer's work ends on the pull request. The author carries on from there: if `send-it` or `full-send` started this, call the `babysit-pr` skill; otherwise give the human the link and the view. Merging is theirs.
