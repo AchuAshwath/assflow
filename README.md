@@ -31,7 +31,7 @@ skills are the gardener's experience, written once.
 | Plant a little at a time | `build` | Let that program lead, add as little as you can, ask the right question for what you touch |
 | Walk the garden and look | `verify` | Passing tests are where it starts; use the thing and try to prove it wrong |
 | Show the gardener | `pr` | A reviewer has one minute; let them see it, and be straight about the risk |
-| Ask someone who didn't plant it | `self-review` | Read the story, step back from the lines, stand where others will stand, and say it on the pull request |
+| Ask someone who didn't plant it | `self-review` | The story is told well, so doubt it; step back from the lines, go and see, and say it on the pull request |
 | Tend it until it takes | `babysit-pr` | Checks, comments and conflicts, until it is ready |
 | Stroll through with nothing to do | `look-around` | What blocks nobody goes unseen: many names for one thing, no way to check what matters |
 
