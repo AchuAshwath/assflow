@@ -41,6 +41,8 @@ Pick the few that could prove this change wrong.
 
 **Read the whole diff.** No check tells you that it is messy, that two things now do one job, or that something old quietly disappeared.
 
+**Get other eyes when a mistake would be costly or silent.** Give a fresh reviewer the request and the diff, and ask them to show it breaking. What they can't show is a question, not a finding.
+
 **Leave the proof, then stop.** Keep the scripts, commands and pictures that showed something. If the tool should have caught what you found, fix the tool. Check again only when something has changed.
 
 ## Where to go next

@@ -7,15 +7,15 @@ description: Use when pr has opened a pull request, or when the human says "/sel
 
 Verify asked whether it works. This asks whether it should be merged, and you are the wrong one to answer: you know why every line is there, so every line looks needed. Send someone who doesn't.
 
-**Let them arrive cold.** Start a fresh subagent in its own clean checkout of the pull request's latest commit. Give it `owner/repo#<number> at <full commit>`, the request in the human's own words, and two files to read: `~/.agents/skills/engwire-review/SKILL.md`, the review guide, and this one. Don't pass on `plan.md` or your reasons. If the change needs them to make sense, the description is missing them.
+**Let them arrive cold.** Start a fresh subagent in its own clean checkout of the pull request's latest commit. Give it `owner/repo#<number> at <full commit>`, the request in the human's own words, and two files to read: `~/.agents/skills/engwire-review/SKILL.md`, the review guide, and the full path of this one. Don't pass on `plan.md` or your reasons. If the change needs them to make sense, the description is missing them.
 
-**Wait for it.** Nothing merges while the review is out. If you can't start a subagent, say in the pull request that nobody else has looked, and don't review it yourself under that name.
+**Wait for it.** Nothing merges while the review is out. Remove the checkout when it is back. If you can't start a subagent, say in the pull request that nobody else has looked, and don't review it yourself under that name.
 
 ## If you are the reviewer
 
 The review guide says how to look, prove and post, and you follow it as a file; it can't be called as a skill. The thread that raised the pull request sent you, not Engwire. The rest holds. Work like this passes its tests and reads well, so look where that hides something:
 
-**Is it what was asked for?** Hold the request beside the diff. What is here that nobody asked for, and what was asked for and isn't here? Would you rather have had two pull requests?
+**Is it what was asked for?** Judge it by the human's words, not the description, which was written by whoever built it. Would you rather have had two pull requests?
 
 **Was it here already?** Search for what each new piece does, not for its name.
 
@@ -30,13 +30,13 @@ The review guide says how to look, prove and post, and you follow it as a file; 
 - **Speed:** what now grows with data or traffic, and what makes it hurt
 ```
 
-Say how you know: read, measured or guessed. "Nothing new" is a fine answer once you have looked, with the place you looked.
+Say how you know: read, measured or guessed. The request may hold private details, so don't quote it. `leaving-pr-comments` says how to sign what you post. "Nothing new" is a fine answer once you have looked, with the place you looked.
 
 ## When the review is back
 
-`receiving-code-review` says how to take it. Every comment ends with a fix or a reason, in its own thread. A fix is new work, so call `verify` on what it touched before you push.
+`receiving-code-review` says how to take it. Every finding ends with a fix or a reason, in its own thread if it has one. A fix is new work, so call `verify` on what it touched before you push, then come back here.
 
-Send another reviewer, as cold as the first, only when you fixed something that should have stopped the merge. If they come back with as many of those as the last one, stop and tell the human which keep returning; another round won't settle it.
+Send another reviewer, as cold as the first, only when you fixed something that should have stopped the merge, which the guide calls "high". If they come back with as many of those as the last one, stop and tell the human which keep returning; another round won't settle it.
 
 ## Where to go next
 

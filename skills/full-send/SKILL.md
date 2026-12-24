@@ -12,7 +12,7 @@ This is `send-it`, and the merge is yours too. Nobody may look at this before it
 
 **Go all the way.** Call the `send-it` skill and follow where it leads, until the pull request is open and its checks and comments are settled.
 
-**Merge only what you would defend.** The checks pass on the latest base branch, every comment is answered, nobody is requesting changes, and what is still unproven would do little harm. If it is irreversible once live, leave the merge to the human. Merge the way this repo merges, and never bypass a rule to get there.
+**Merge only what you would defend.** The checks pass on the latest base branch, someone who didn't build it has reviewed it, every comment is answered, nobody is requesting changes, and what is still unproven would do little harm. If it is irreversible once live, leave the merge to the human. Merge the way this repo merges, and never bypass a rule to get there.
 
 **See it land.** Merged is not the same as working. Watch what runs after the merge and look at the result where people use it. If it broke something, say so at once and open the revert.
 
