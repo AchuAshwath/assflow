@@ -42,7 +42,7 @@ evals-start	https://github.com/ai-evals-course/evals-skills	80d5f7b0127c7572ed9e
 mcp-builder	https://github.com/anthropics/skills	e4bb5d960d87126ff3b3a8af1a104b7db67560ba	skills/mcp-builder	Apache-2.0 (per-skill LICENSE.txt)	shelf	MCP servers
 postgres-database-migration	https://github.com/timescale/pg-aiguide	1aef6e452b97fae580d57677a807fd0d601ddc7b	skills/postgres-database-migration	Apache-2.0	off	shelf: no Postgres project yet
 shadcn	https://github.com/shadcn-ui/ui	c1ead5c92572ce6e95dc7bb3221feaf2b3aa59a7	skills/shadcn	MIT	shelf	shadcn/ui projects
-engwire-review	https://github.com/engwire/skills	9d00105cc0a059cf0d06e0f259332c5afa49fbe9	skills/engwire-review	MIT	human	Engwire runs it on review requests and self-review labels
+engwire-review	https://github.com/engwire/skills	9d00105cc0a059cf0d06e0f259332c5afa49fbe9	skills/engwire-review	MIT	human	self-review's reviewer follows it; Engwire runs it on review requests
 architect	https://github.com/cursor/plugins	8519d086ddfcc39141ee186d63fb30f27e30f4fb	pstack/skills/architect	MIT	human	pstack: /architect
 arena	https://github.com/cursor/plugins	8519d086ddfcc39141ee186d63fb30f27e30f4fb	pstack/skills/arena	MIT	human	pstack: /arena
 automate-me	https://github.com/cursor/plugins	8519d086ddfcc39141ee186d63fb30f27e30f4fb	pstack/skills/automate-me	MIT	human	pstack: /automate-me

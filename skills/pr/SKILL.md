@@ -68,22 +68,12 @@ It swaps each path for a GitHub link. For a PR that is already open, `gh pr edit
 
 ## Open it
 
-Open it ready for review, not as a draft. Then, if the repo has a "self-review" label, put it on: it asks the human's own reviewer for a review.
-
-```bash
-gh label list --limit 200 --json name --jq '.[].name' | grep -x self-review
-gh pr edit <number> --add-label self-review
-gh pr view <number> --json labels
-```
-
-The last line must show the label. If the first prints nothing, skip the rest and tell the human that the repo has no such label.
-
-When a later push changes what the PR does, update the description and the pictures to match, and use `leaving-pr-comments` to say what moved.
+Open it ready for review, not as a draft. When a later push changes what the PR does, update the description and the pictures to match, and use `leaving-pr-comments` to say what moved.
 
 ## Where to go next
 
 If writing the description shows you a problem in the change, fix it and call `verify` again; don't list it as known.
 
-Give the human the link, what changed and what needs their decision. From what you learned, tell them the one or two that matter most, what each costs and the fix you suggest, and offer to do each one separately. If there is nothing, say nothing. Merging is theirs, unless `full-send` started this.
+Then call the `self-review` skill: an open pull request is not yet a reviewed one.
 
-If `send-it` or `full-send` started this, don't stop there: call the `babysit-pr` skill, and save what you learned for your last message.
+Save the rest for your last message, when the review is settled: what changed, what needs the human's decision, and from what you learned the one or two that matter most, what each costs and the fix you suggest. Offer to do each one separately. If there is nothing, say nothing.
