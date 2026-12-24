@@ -13,7 +13,7 @@ You know how to review. This is how a review goes here.
 
 **The comments are for the coding agent that will fix them.** Put each one on its line in the pull request, with what goes wrong and when, so it can act without asking you. Mark the ones you would hold the merge for, and say what you didn't check. Sign them the way `leaving-pr-comments` says. What is private in `plan.md` stays there.
 
-**It goes round until it is ready.** The author fixes or answers every comment, then the same reviewer looks at the whole change again. It is ready when nothing is left to hold the merge for. If you are going in circles, tell the human.
+**It goes round until it is ready.** The author, not the reviewer, fixes or answers every comment. Then a new subagent reviews the whole change again and checks that the earlier comments are really settled. It is ready when a fresh review finds nothing to hold the merge for. If you are going in circles, tell the human.
 
 ## Where to go next
 

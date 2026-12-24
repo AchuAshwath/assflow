@@ -74,6 +74,6 @@ Open it ready for review, not as a draft. When a later push changes what the PR 
 
 If writing the description shows you a problem in the change, fix it and call `verify` again; don't list it as known.
 
-Then call the `self-review` skill. If a review is already under way, go back to it and ask the reviewer to look again.
+Then call the `self-review` skill. If you came from there with fixes, go back to it for the next fresh review.
 
 Save the rest for your last message, when the review is settled: what changed, what needs the human's decision, and from what you learned the one or two that matter most, what each costs and the fix you suggest. Offer to do each one separately. If there is nothing, say nothing.
