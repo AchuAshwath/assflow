@@ -68,12 +68,12 @@ It swaps each path for a GitHub link. For a PR that is already open, `gh pr edit
 
 ## Open it
 
-Open it ready for review, not as a draft. Add the "self-review" label if the repo has one. When a later push changes what the PR does, update the description and the pictures to match, and use `leaving-pr-comments` to say what moved.
+Open it ready for review, not as a draft. When a later push changes what the PR does, update the description and the pictures to match, and use `leaving-pr-comments` to say what moved.
 
 ## Where to go next
 
 If writing the description shows you a problem in the change, fix it and call `verify` again; don't list it as known.
 
-Give the human the link, what changed and what needs their decision. From what you learned, tell them the one or two that matter most, what each costs and the fix you suggest, and offer to do each one separately. If there is nothing, say nothing. Merging is theirs, unless `full-send` started this.
+Then call the `self-review` skill. If you came from there with fixes, go back to it for the next fresh review.
 
-If `send-it` or `full-send` started this, don't stop there: call the `babysit-pr` skill, and save what you learned for your last message.
+Save the rest for your last message, when the review is settled: what changed, what needs the human's decision, and from what you learned the one or two that matter most, what each costs and the fix you suggest. Offer to do each one separately. If there is nothing, say nothing.
